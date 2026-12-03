@@ -397,7 +397,7 @@ function grid(){
   const day=S.view==='day',ds=days(),H=(H1-H0)*R,colsN=day?ROOMS.length:ds.length,cols=`52px repeat(${colsN},minmax(0,1fr))`;
   const head=day?ROOMS.map(r=>`<div class="dh"><small>${r==='Bloc'?'Bloc opératoire':r}</small><b>${ic(r==='Domicile'?'door':r==='Bloc'?'syr':'paw',15)}<em>${onDay(S.cur).filter(a=>a.room===r).length} RDV</em></b></div>`).join('')
     :ds.map(d=>`<button class="dh${same(d,TODAY)?' t':''}" data-a="dayview" data-k="${ymd(d)}" aria-label="Voir le ${DOW[wd(d)]} ${d.getDate()} par salle"><small>${same(d,TODAY)?"Aujourd'hui":DOW[wd(d)]}</small><b>${d.getDate()}<em>${onDay(d).length}</em></b></button>`).join('');
-  const gut=[];for(let i=0;i<(H1-H0)*4;i++){const m=i%4,t=i*Q;if(m===0)gut.push(`<span class="hh" style="top:${i?t:7}px">${String(H0+i/4).padStart(2,'0')}:00</span>`)else gut.push(`<span class="qq" style="top:${t}px">${m*15}</span>`)}
+  const gut=[];for(let i=0;i<(H1-H0)*4;i++){const m=i%4,t=i*Q;if(m===0)gut.push(`<span class="hh" style="top:${i?t:7}px">${String(H0+i/4).padStart(2,'0')}:00</span>`);else gut.push(`<span class="qq" style="top:${t}px">${m*15}</span>`)}
   let h=`<div class="gh" style="grid-template-columns:${cols}"><span></span>${head}</div><div class="gb" style="grid-template-columns:${cols};height:${H}px"><div class="gut">${gut.join('')}</div>`;
   const lines=Array.from({length:(H1-H0)*4-1},(_,i)=>{const m=(i+1)%4;return `<div class="hl${m===0?'':m===2?' h2':' q'}" style="top:${(i+1)*Q}px"></div>`}).join('');
   const blk=(a,b,txt,cls='')=>b>a?`<div class="blk${cls}" style="top:${(a-H0)*R}px;height:${(b-a)*R}px">${txt}</div>`:'';
