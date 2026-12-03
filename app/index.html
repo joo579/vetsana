@@ -102,7 +102,11 @@ button.upd{background:var(--br);color:#0E1A2E}button.upd:hover{filter:brightness
 .gb{position:relative;border-radius:18px;overflow:hidden;background:rgba(0,0,0,.14);border:1px solid var(--ln)}
 .gut{position:relative;border-right:1px solid var(--ln2)}.gut span{position:absolute;right:8px;transform:translateY(-50%);font-size:11px;color:var(--mu2);font-weight:700;font-variant-numeric:tabular-nums}
 .col{position:relative;border-right:1px solid var(--ln2)}.col:last-child{border-right:0}.col.t{background:rgba(134,174,230,.05)}
-.hl{position:absolute;left:0;right:0;height:1px;background:var(--ln2)}.hl.q{background:none;border-top:1px dashed rgba(255,255,255,.035)}
+.hl{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.075)}.hl.h2{background:rgba(255,255,255,.04)}.hl.q{background:none;border-top:1px dashed rgba(255,255,255,.035)}
+.gut .hh{font-size:11px;color:var(--mu);font-weight:800}.gut .qq{font-size:9px;color:var(--mu2);font-weight:700;opacity:.7}
+.blk.cl{background:repeating-linear-gradient(135deg,rgba(0,0,0,.16) 0 7px,rgba(255,255,255,.03) 7px 8px)}
+.qh{position:absolute;left:3px;right:3px;height:24px;border-radius:7px;background:rgba(134,174,230,.12);border:1px dashed rgba(134,174,230,.45);display:none;pointer-events:none;font-size:11px;font-weight:800;color:var(--br);padding:0 8px;align-items:center}
+.col:hover .qh.on{display:flex}body.dragging .qh,body.resizing .qh{display:none!important}
 .blk{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.04) 7px 8px);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mu2);font-weight:700;pointer-events:none}
 .ap{position:absolute;border-radius:10px;padding:4px 8px 4px 10px;text-align:left;overflow:hidden;display:flex;flex-direction:column;
 background:color-mix(in srgb,var(--c) 24%,rgba(20,18,16,.35));border:1px solid color-mix(in srgb,var(--c) 50%,transparent);font-size:12px;line-height:1.3;transition:transform .15s,box-shadow .15s,opacity .15s}
@@ -179,6 +183,9 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}body.re
 .hb{display:flex;flex-direction:column;gap:10px;margin-top:10px}.hbi{display:grid;grid-template-columns:130px 1fr 36px;gap:10px;align-items:center;font-size:13px}
 .hbi u{height:10px;border-radius:5px;background:rgba(255,255,255,.07);text-decoration:none;overflow:hidden}.hbi u i{display:block;height:100%;background:var(--c)}
 .note{font-size:12px;color:var(--mu2)}
+.hs{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--ln);background:rgba(0,0,0,.25);font-weight:700;font-variant-numeric:tabular-nums}.hs option{background:#221E1A}.hs:disabled{opacity:.35}
+.hk{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}.hk input{width:18px;height:18px;accent-color:#86AEE6}
+.hrs tr.off td{color:var(--mu2)}
 .tin{width:90px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--ln);background:rgba(0,0,0,.2);text-align:right}
 /* dialogues */
 .ov{position:fixed;inset:0;background:rgba(8,6,5,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:40;backdrop-filter:blur(4px)}
@@ -220,7 +227,8 @@ const ST={pre:'Prévu',arr:'En salle d’attente',con:'En consultation',fin:'Ter
 const DOW=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
 const MS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const ML=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-const H0=8,H1=19,R=60;
+let H0=8,H1=19;const R=96,Q=R/4; /* 1 heure = 96 px, 1 quart d'heure = 24 px */
+const HOURS0=[0,1,2,3,4].map(()=>({open:true,s:8,e:19,lunch:true,ls:12.5,le:13.5})).concat([{open:true,s:9,e:13,lunch:false,ls:12.5,le:13.5},{open:false,s:9,e:12,lunch:false,ls:12.5,le:13.5}]);
 const P={
 home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 wait:'<path d="M5 21V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v12M3 21h18M8 13h8"/>',
@@ -292,12 +300,12 @@ function sample(){
   return {pats,appts,stock,uid:id,ty:null,sample:true};
 }
 const S={tab:'agenda',view:'week',cur:TODAY,sel:null,q:'',pq:'',hidden:{},dlg:null,err:'',form:null,toast:null,cmdq:'',cmdi:0,
-pats:[],appts:[],stock:[],uid:500,sample:true};
-function load(d){Object.assign(S,{pats:d.pats,appts:d.appts,stock:d.stock,uid:d.uid||900,sample:!!d.sample});if(d.ty)for(const k in d.ty)if(TY[k])Object.assign(TY[k],d.ty[k])}
+pats:[],appts:[],stock:[],uid:500,sample:true,hours:JSON.parse(JSON.stringify(HOURS0))};
+function load(d){Object.assign(S,{pats:d.pats,appts:d.appts,stock:d.stock,uid:d.uid||900,sample:!!d.sample});if(Array.isArray(d.hours)&&d.hours.length===7)S.hours=d.hours;if(d.ty)for(const k in d.ty)if(TY[k])Object.assign(TY[k],d.ty[k])}
 load(sample());
 
 /* ---------- sauvegarde (programme de bureau) ---------- */
-let saveT;const save=()=>{if(!DESK)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{window.vetsana.save({v:1,pats:S.pats,appts:S.appts,stock:S.stock,uid:S.uid,sample:S.sample,ty:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,{m:v.m,p:v.p}]))})}catch(e){}},300)};
+let saveT;const save=()=>{if(!DESK)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{window.vetsana.save({v:1,pats:S.pats,appts:S.appts,stock:S.stock,uid:S.uid,sample:S.sample,hours:S.hours,ty:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,{m:v.m,p:v.p}]))})}catch(e){}},300)};
 
 /* ---------- utilitaires ---------- */
 const root=document.getElementById('root');
@@ -305,7 +313,15 @@ const pat=id=>S.pats.find(p=>p.id===id);
 const end=a=>a.s+a.dur/60;
 const vis=()=>S.appts.filter(a=>!S.hidden[a.ty]);
 const onDay=d=>{const k=ymd(d);return vis().filter(a=>a.d===k).sort((x,y)=>x.s-y.s)};
-const days=()=>S.view==='day'?[S.cur]:Array.from({length:6},(_,i)=>addD(mon(S.cur),i));
+const hrs=d=>S.hours[wd(typeof d==='string'?pd(d):d)];
+const days=()=>S.view==='day'?[S.cur]:Array.from({length:S.hours[6].open?7:6},(_,i)=>addD(mon(S.cur),i));
+function setRange(){const o=S.hours.filter(h=>h.open&&h.e>h.s);H0=o.length?Math.floor(Math.min(...o.map(h=>h.s))):8;H1=o.length?Math.ceil(Math.max(...o.map(h=>h.e))):19;if(H1-H0<4)H1=H0+4}
+function hoursProblem(d,s,e){const h=hrs(d);
+  if(!h.open)return 'Cabinet fermé ce jour-là';
+  if(s<h.s-1e-6)return `Avant l’ouverture (${fmt(h.s)})`;
+  if(e>h.e+1e-6)return `Après la fermeture (${fmt(h.e)})`;
+  if(h.lunch&&h.le>h.ls&&s<h.le-1e-6&&e>h.ls+1e-6)return `Pause de midi (${fmt(h.ls)}–${fmt(h.le)})`;
+  return ''}
 const price=a=>TY[a.ty].p;
 const set=o=>{Object.assign(S,o);render();save()};
 const toast=(msg,undo)=>{S.toast={msg,undo};render();save();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},4500)};
@@ -339,7 +355,7 @@ function updBadge(){const u=S.upd;if(!u)return '';
   if(u.state==='downloading')return `<span class="upd">Mise à jour… ${u.percent||0} %</span>`;return ''}
 function header(){
   const h=NOW.getHours(),hi=h<5||h>=18?'Bonsoir':'Bonjour';
-  return `<div class="top"><div class="clinic"><img class="sym" src="img/symbole.png" alt=""><div><img class="wm" src="img/nom.png" alt="Vetsana"><small>Cabinet ouvert · ${fmt(H0)}–${fmt(H1)}</small></div></div>
+  return `<div class="top"><div class="clinic"><img class="sym" src="img/symbole.png" alt=""><div><img class="wm" src="img/nom.png" alt="Vetsana"><small>${(()=>{const h=hrs(TODAY);return h.open?`Ouvert aujourd’hui · ${fmt(h.s)}–${fmt(h.e)}`:'Fermé aujourd’hui'})()}</small></div></div>
   <button class="ask" data-a="cmd"><span class="orb"></span><span>Rechercher un patient, un propriétaire, un rendez-vous…</span>${ic('mic',16)}<kbd>Ctrl K</kbd></button>
   <div class="rt">${updBadge()}<button class="ib" data-a="tab" data-k="patients" aria-label="Rappels de vaccins">${ic('bell',18)}${dueVacs().length?'<span class="bd"></span>':''}</button><span class="hi"><span class="me">DR</span>${hi}, Docteur ${ic('chev',14)}</span></div></div>`;
 }
@@ -371,7 +387,7 @@ function waitList(){
 
 /* ---------- agenda ---------- */
 function apBlock(a,t,hg,left,width){
-  const p=pat(a.pid),q=S.q.trim().toLowerCase(),dim=q&&!(p.n+' '+p.ow+' '+a.mo+' '+TY[a.ty].n).toLowerCase().includes(q),xs=hg<30;
+  const p=pat(a.pid),q=S.q.trim().toLowerCase(),dim=q&&!(p.n+' '+p.ow+' '+a.mo+' '+TY[a.ty].n).toLowerCase().includes(q),xs=hg<34;
   const mv=a.st==='pre'||a.st==='arr';
   return `<button class="ap${mv?' mv':''}${a.id===S.sel?' sel':''}${dim?' dim':''}${a.st==='abs'?' abs':''}${a.st==='fin'?' fin':''}${xs?' xs':''}" style="--c:${TY[a.ty].c};top:${t+1}px;height:${Math.max(hg-2,16)}px;left:${left};width:${width}" data-a="ap" data-k="${a.id}" aria-label="${esc(fmt(a.s)+' '+TY[a.ty].n+' '+p.n+', '+p.ow+', '+ST[a.st])}">
   <span class="l1">${ic(p.sp,13)}<span>${esc(p.n)}${xs?` <small style="font-weight:600;opacity:.7">${fmt(a.s)}</small>`:''}</span></span>
@@ -381,11 +397,14 @@ function grid(){
   const day=S.view==='day',ds=days(),H=(H1-H0)*R,colsN=day?ROOMS.length:ds.length,cols=`52px repeat(${colsN},minmax(0,1fr))`;
   const head=day?ROOMS.map(r=>`<div class="dh"><small>${r==='Bloc'?'Bloc opératoire':r}</small><b>${ic(r==='Domicile'?'door':r==='Bloc'?'syr':'paw',15)}<em>${onDay(S.cur).filter(a=>a.room===r).length} RDV</em></b></div>`).join('')
     :ds.map(d=>`<button class="dh${same(d,TODAY)?' t':''}" data-a="dayview" data-k="${ymd(d)}" aria-label="Voir le ${DOW[wd(d)]} ${d.getDate()} par salle"><small>${same(d,TODAY)?"Aujourd'hui":DOW[wd(d)]}</small><b>${d.getDate()}<em>${onDay(d).length}</em></b></button>`).join('');
-  let h=`<div class="gh" style="grid-template-columns:${cols}"><span></span>${head}</div><div class="gb" style="grid-template-columns:${cols};height:${H}px"><div class="gut">${Array.from({length:H1-H0},(_,i)=>i?`<span style="top:${i*R}px">${String(H0+i).padStart(2,'0')}:00</span>`:'').join('')}</div>`;
-  const lines=Array.from({length:(H1-H0)*2-1},(_,i)=>`<div class="hl${i%2?'':' q'}" style="top:${(i+1)*R/2}px"></div>`).join('');
-  const lunch=`<div class="blk" style="top:${(12.5-H0)*R}px;height:${R}px">Pause de midi</div>`;
-  const cd=day?ROOMS.map(r=>({k:ymd(S.cur),room:r,list:onDay(S.cur).filter(a=>a.room===r),we:wd(S.cur)>4,t:false})):ds.map(d=>({k:ymd(d),room:'',list:onDay(d),we:wd(d)>4,t:same(d,TODAY)}));
-  cd.forEach(c=>{h+=`<div class="col${c.t?' t':''}" data-a="slot" data-k="${c.k}" data-r="${c.room}">${lines}${c.we?'':lunch}`;
+  const gut=[];for(let i=0;i<(H1-H0)*4;i++){const m=i%4,t=i*Q;if(m===0)gut.push(`<span class="hh" style="top:${i?t:7}px">${String(H0+i/4).padStart(2,'0')}:00</span>`)else gut.push(`<span class="qq" style="top:${t}px">${m*15}</span>`)}
+  let h=`<div class="gh" style="grid-template-columns:${cols}"><span></span>${head}</div><div class="gb" style="grid-template-columns:${cols};height:${H}px"><div class="gut">${gut.join('')}</div>`;
+  const lines=Array.from({length:(H1-H0)*4-1},(_,i)=>{const m=(i+1)%4;return `<div class="hl${m===0?'':m===2?' h2':' q'}" style="top:${(i+1)*Q}px"></div>`}).join('');
+  const blk=(a,b,txt,cls='')=>b>a?`<div class="blk${cls}" style="top:${(a-H0)*R}px;height:${(b-a)*R}px">${txt}</div>`:'';
+  const closedBlocks=d=>{const hh=hrs(d);if(!hh.open)return blk(H0,H1,'Fermé',' cl');
+    return blk(H0,Math.min(hh.s,H1),hh.s-H0>=.75?'Fermé':'',' cl')+blk(Math.max(hh.e,H0),H1,H1-hh.e>=.75?'Fermé':'',' cl')+(hh.lunch&&hh.le>hh.ls?blk(Math.max(hh.ls,H0),Math.min(hh.le,H1),'Pause de midi'):'')};
+  const cd=day?ROOMS.map(r=>({k:ymd(S.cur),room:r,list:onDay(S.cur).filter(a=>a.room===r),t:false})):ds.map(d=>({k:ymd(d),room:'',list:onDay(d),t:same(d,TODAY)}));
+  cd.forEach(c=>{h+=`<div class="col${c.t?' t':''}" data-a="slot" data-k="${c.k}" data-r="${c.room}">${lines}${closedBlocks(c.k)}<div class="qh" aria-hidden="true"></div>`;
     lanes(c.list.filter(a=>end(a)>H0&&a.s<H1)).forEach(({a,i,n})=>{const s=Math.max(a.s,H0),t=(s-H0)*R,hg=(Math.min(end(a),H1)-s)*R;h+=apBlock(a,t,hg,`calc(${i/n*100}% + 3px)`,`calc(${100/n}% - 6px)`)});h+='</div>'});
   const ti=day?(same(S.cur,TODAY)?0:-1):ds.findIndex(d=>same(d,TODAY));
   if(ti>=0&&nowH>=H0&&nowH<=H1)h+=`<div class="now" style="top:${(nowH-H0)*R}px;left:calc(52px + (100% - 52px) / ${colsN} * ${day?0:ti});width:calc((100% - 52px) / ${colsN} * ${day?colsN:1})"></div>`;
@@ -467,8 +486,19 @@ function stats(){
   <div class="two"><div class="card"><b>Chiffre d'affaires par jour</b><div class="cols">${w.map((d,i)=>`<div class="${same(d,TODAY)?'t':''}"><b>${eur(ca[i])}</b><u style="height:${ca[i]/mx*150}px"></u>${DOW[i].slice(0,3)}. ${d.getDate()}</div>`).join('')}</div></div>
   <div class="card"><b>Rendez-vous par type</b><div class="hb">${Object.keys(TY).map(k=>`<div class="hbi" style="--c:${TY[k].c}"><span>${TY[k].n}</span><u><i style="width:${(by[k]||0)/mb*100}%"></i></u><span class="num">${by[k]||0}</span></div>`).join('')}</div></div></div>`);
 }
+function hoursCard(){
+  const opts=v=>{let o='';for(let t=6;t<=22+1e-6;t+=.25)o+=`<option value="${t}"${Math.abs(v-t)<1e-6?' selected':''}>${fmt(t)}</option>`;return o};
+  const sel=(i,k,v,dis)=>`<select class="hs" data-hset="${k}" data-i="${i}"${dis?' disabled':''} aria-label="${k}">${opts(v)}</select>`;
+  const chk=(i,k,v,l)=>`<label class="hk"><input type="checkbox" data-hset="${k}" data-i="${i}"${v?' checked':''}>${l}</label>`;
+  return `<div class="card" style="margin-bottom:14px"><div class="ch"><h2>Horaires d’ouverture et pause de midi</h2><button class="btn" data-a="hcopy">Copier le lundi sur mardi → vendredi</button></div>
+  <table class="tbl hrs" style="background:none"><thead><tr><th>Jour</th><th>Ouvert</th><th>Ouverture</th><th>Fermeture</th><th>Pause de midi</th><th>Début de la pause</th><th>Fin de la pause</th><th></th></tr></thead><tbody>
+  ${S.hours.map((h,i)=>{let w='';if(h.open&&h.e<=h.s)w='La fermeture doit être après l’ouverture';else if(h.open&&h.lunch&&(h.le<=h.ls||h.ls<h.s||h.le>h.e))w='La pause doit être pendant les heures d’ouverture';
+    return `<tr class="${h.open?'':'off'}"><td><b>${cap(DOW[i])}</b></td><td>${chk(i,'open',h.open,h.open?'Ouvert':'Fermé')}</td><td>${sel(i,'s',h.s,!h.open)}</td><td>${sel(i,'e',h.e,!h.open)}</td>
+    <td>${chk(i,'lunch',h.lunch&&h.open,h.lunch&&h.open?'Oui':'Non')}</td><td>${sel(i,'ls',h.ls,!h.open||!h.lunch)}</td><td>${sel(i,'le',h.le,!h.open||!h.lunch)}</td><td>${w?`<span class="alt">${w}</span>`:''}</td></tr>`}).join('')}
+  </tbody></table><p class="note" style="margin:10px 0 0">L’agenda grise les heures de fermeture et la pause ; on ne peut pas y placer de rendez-vous. Les rendez-vous déjà pris ne sont pas déplacés.</p></div>`;
+}
 function settings(){
-  return wrap('Réglages','','',`<div class="two"><div class="card"><div class="ch"><h2>Types d’actes, durées et tarifs</h2></div>
+  return wrap('Réglages','','',hoursCard()+`<div class="two"><div class="card"><div class="ch"><h2>Types d’actes, durées et tarifs</h2></div>
   <table class="tbl" style="background:none"><thead><tr><th>Acte</th><th class="num">Durée (min)</th><th class="num">Tarif (€)</th><th class="num">Afficher</th></tr></thead><tbody>
   ${Object.keys(TY).map(k=>`<tr><td><span class="tag" style="--c:${TY[k].c}">${TY[k].n}</span></td><td class="num"><input class="tin" type="number" min="5" step="5" value="${TY[k].m}" data-set="m" data-k="${k}" aria-label="Durée ${TY[k].n}"></td><td class="num"><input class="tin" type="number" min="0" step="1" value="${TY[k].p}" data-set="p" data-k="${k}" aria-label="Tarif ${TY[k].n}"></td>
   <td class="num"><input type="checkbox" ${S.hidden[k]?'':'checked'} data-set="h" data-k="${k}" aria-label="Afficher ${TY[k].n}" style="width:18px;height:18px;accent-color:#86AEE6"></td></tr>`).join('')}</tbody></table></div>
@@ -519,6 +549,7 @@ function cmdBox(){
 function render(){
   if(DRAG){DRAG.pending=true;return}
   const ae=document.activeElement,id=ae&&ae.id,pos=ae&&ae.selectionStart,sc=document.querySelector('.content')?.scrollTop||0;
+  setRange();
   const pages={home,agenda,wait:waitPage,patients,billing,stock,stats,settings};
   root.innerHTML=`<div class="shell">${titlebar()}<div class="body">${dock()}<section class="main glass">${header()}<div class="content">${pages[S.tab]()}</div></section></div></div>`
     +(S.dlg?dialog():'')+(S.toast?`<div class="toast glass" role="status">${esc(S.toast.msg)}${S.toast.undo?'<button data-a="undo">Annuler</button>':''}</div>`:'');
@@ -536,11 +567,14 @@ root.addEventListener('click',ev=>{
   const a=b.dataset.a,k=b.dataset.k,c=cur();
   if(a==='bg'&&ev.target!==b)return;
   if(a==='slot'){if(ev.target.closest('.ap'))return;const r=b.getBoundingClientRect(),z=parseFloat(getComputedStyle(root).zoom)||1;
-    return openAdd({d:k,s:Math.min(H1-.25,Math.max(H0,H0+Math.floor((ev.clientY-r.top)/(R*z)*4)/4)),room:b.dataset.r||'Salle 1'})}
+    const t=Math.min(H1-.25,Math.max(H0,H0+Math.floor((ev.clientY-r.top)/(R*z)*4)/4)),hp=hoursProblem(k,t,t+.25);
+    if(hp)return toast(hp);
+    return openAdd({d:k,s:t,room:b.dataset.r||'Salle 1'})}
   if(b.tagName==='BUTTON')ev.preventDefault();
   if(!S.pats.length&&['add','addfor'].includes(a)){return set({dlg:'pat',err:'',form:{n:'',sp:'chien',race:'',sx:'',age:'',kg:'',ow:'',tel:'',vac:'',al:''}})}
   switch(a){
     case 'updinstall':return window.vetsana.installUpdate();
+    case 'hcopy':{const m=S.hours[0];for(let i=1;i<5;i++)S.hours[i]={...m};return toast('Horaires du lundi copiés du mardi au vendredi')}
     case 'updcheck':return window.vetsana.checkUpdate();
     case 'wmin':return window.vetsana.minimize();case 'wmax':return window.vetsana.maximize();case 'wclose':return window.vetsana.close();
     case 'tab':return set({tab:k,sel:null,dlg:null});
@@ -572,6 +606,7 @@ root.addEventListener('click',ev=>{
   }
 });
 root.addEventListener('change',ev=>{const t=ev.target;
+  if(t.dataset.hset){const h=S.hours[+t.dataset.i],k=t.dataset.hset;h[k]=t.type==='checkbox'?t.checked:+t.value;if(k==='lunch'&&t.checked&&!h.open)h.open=true;render();save();return}
   if(t.id==='fp'){readForm();render()}
   else if(t.dataset.set){const k=t.dataset.k;if(t.dataset.set==='h')S.hidden={...S.hidden,[k]:!t.checked};else{const v=Math.max(0,Math.round(+t.value||0));TY[k][t.dataset.set]=t.dataset.set==='m'?Math.max(5,v):v}render();save()}});
 root.addEventListener('input',ev=>{const t=ev.target;if(t.id==='q'){S.q=t.value;render()}else if(t.id==='pq'){S.pq=t.value;render()}else if(t.id==='cq'){S.cmdq=t.value;S.cmdi=0;render()}});
@@ -583,7 +618,7 @@ root.addEventListener('submit',ev=>{
   readForm();const f=S.form;
   if(!f.d)return set({err:'Choisissez une date.'});
   if(!f.mo.trim())return set({err:'Indiquez le motif du rendez-vous.'});
-  if(f.s+f.dur/60>H1)return set({err:`Le rendez-vous dépasse l’heure de fermeture (${fmt(H1)}).`});
+  {const hp=hoursProblem(f.d,f.s,f.s+f.dur/60);if(hp)return set({err:hp+'.'})}
   const clash=S.appts.find(x=>x.d===f.d&&x.room===f.room&&x.id!==(S.dlg==='edit'?S.sel:-1)&&x.st!=='abs'&&x.s<f.s+f.dur/60-1e-6&&end(x)>f.s+1e-6);
   if(clash)return set({err:`${f.room} est déjà occupée (${pat(clash.pid).n}, ${fmt(clash.s)} – ${fmt(end(clash))}).`});
   const data={pid:f.pid,ty:f.ty,d:f.d,s:f.s,dur:f.dur,room:f.room,mo:f.mo.trim(),note:f.note.trim()};
@@ -604,14 +639,21 @@ document.addEventListener('keydown',ev=>{
   if(k==='n'){ev.preventDefault();openAdd()}else if(k==='t')set({cur:TODAY,tab:'agenda'});
   else if(S.tab==='agenda'&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight'))set({cur:addD(S.cur,(ev.key==='ArrowLeft'?-1:1)*(S.view==='day'?1:7))});
 });
+/* ---------- repère du quart d'heure survolé ---------- */
+root.addEventListener('pointermove',ev=>{
+  if(DRAG)return;const col=ev.target.closest('.col');document.querySelectorAll('.qh.on').forEach(n=>{if(!col||!col.contains(n))n.classList.remove('on')});
+  if(!col||ev.target.closest('.ap'))return col&&col.querySelector('.qh')?.classList.remove('on');
+  const q=col.querySelector('.qh'),z=parseFloat(getComputedStyle(root).zoom)||1,r=col.getBoundingClientRect(),i=Math.floor((ev.clientY-r.top)/(Q*z));
+  const t=H0+i/4,p=hoursProblem(col.dataset.k,t,t+.25);
+  if(p){q.classList.remove('on');return}
+  q.style.top=(i*Q)+'px';q.textContent='+ '+fmt(t);q.classList.add('on');
+});
 /* ---------- glisser-déposer des rendez-vous ---------- */
 let DRAG=null,JUST=false;
 const snap=(v,st)=>Math.round(v/st)*st;
-const lunchHit=(d,s,e)=>wd(pd(d))<5&&s<13.5-1e-6&&e>12.5+1e-6;
 function conflict(a,d,s,dur,room){
-  const e=s+dur/60;
-  if(e>H1+1e-6)return 'Après la fermeture';
-  if(lunchHit(d,s,e))return 'Pause de midi';
+  const e=s+dur/60,hp=hoursProblem(d,s,e);
+  if(hp)return hp;
   const o=S.appts.find(x=>x.id!==a.id&&x.d===d&&x.room===room&&x.st!=='abs'&&x.s<e-1e-6&&end(x)>s+1e-6);
   return o?`${room} occupée (${pat(o.pid).n})`:'';
 }
