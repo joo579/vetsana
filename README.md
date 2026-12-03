@@ -18,7 +18,7 @@ une nouvelle version ici. Il la télécharge seul, puis propose
 « Redémarrer pour la version… ». Les données du cabinet ne sont pas touchées.
 
 Pour publier une nouvelle version : augmenter `version` dans `package.json`
-(ex. 1.0.1), puis pousser l'étiquette correspondante (`v1.0.1`).
+(ex. 1.0.1) et envoyer la modification sur `main`.
 GitHub fabrique l'installateur et le publie automatiquement
 (onglet **Actions**, puis **Releases**).
 

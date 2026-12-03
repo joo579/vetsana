@@ -1,9 +1,11 @@
-# Fabrique l'installateur Windows et le publie dans les Releases
-# à chaque nouvelle version (étiquette v1.0.1, v1.0.2…)
+# Fabrique l'installateur Windows et le publie dans les Releases.
+# Se lance à chaque envoi sur main : si le numéro de version de package.json
+# est nouveau, une nouvelle version est publiée (sinon rien ne change).
 name: Publier une version
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['README.md']
   workflow_dispatch:
 permissions:
   contents: write
