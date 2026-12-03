@@ -137,6 +137,29 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}body.re
 .sd{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .sd.arr{background:var(--amb)}.sd.con{background:var(--br);animation:pl 1.6s infinite}.sd.fin{background:var(--grn)}.sd.abs{background:var(--red)}.sd.pre{border:1.5px solid var(--mu)}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(134,174,230,.6)}70%{box-shadow:0 0 0 7px rgba(134,174,230,0)}}
+.calw{overflow-x:auto;padding-bottom:8px;scroll-behavior:auto}
+.hx{display:grid;grid-template-columns:118px 1fr;padding:4px 0 6px}
+.hx .cn{position:sticky;left:0;z-index:7;background:rgba(36,32,28,.96);border-radius:10px 0 0 10px}
+.hx .cn{align-self:end;padding:0 14px 4px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mu2)}
+.axis{position:relative;height:34px;margin-right:2px}
+.ax{position:absolute;top:2px;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--mu);font-variant-numeric:tabular-nums}.ax.first{transform:none}.ax.last{transform:translateX(-100%)}
+.tk{position:absolute;bottom:0;width:1px;height:5px;background:rgba(255,255,255,.16)}.tk.h2{height:8px;background:rgba(255,255,255,.24)}.tk.hr{height:12px;background:rgba(255,255,255,.4)}
+.rows{position:relative;border-radius:18px;background:rgba(0,0,0,.14);border:1px solid var(--ln)}
+.row{display:grid;grid-template-columns:118px 1fr;border-bottom:1px solid var(--ln2)}.row:last-child{border-bottom:0}
+.row:first-child .rl{border-top-left-radius:18px}.row:last-child .rl{border-bottom-left-radius:18px}
+.rl{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:0 14px;text-align:left;border-right:1px solid var(--ln);position:sticky;left:0;z-index:5;background:rgba(33,30,27,.97)}
+button.rl:hover{background:#2C2925}button.rl.t:hover{background:#2B384A}
+.rl small{color:var(--mu);font-weight:800;text-transform:uppercase;font-size:10px;letter-spacing:.08em}.rl b{font-size:19px;font-weight:800;display:flex;align-items:center;gap:6px}
+.rl .mo{font-size:12px;color:var(--mu);font-weight:700}.rl em{font-style:normal;font-size:10px;font-weight:800;color:var(--mu);background:rgba(255,255,255,.08);border-radius:99px;padding:0 6px}
+.rl.t{background:#25303F}.rl.t small,.rl.t b,.rl.t .mo{color:var(--br)}
+.trk{position:relative}.row.t .trk{background-color:rgba(134,174,230,.05)}.row.over .trk{background-color:rgba(134,174,230,.08)}
+.trk .blk{top:0;bottom:0;right:auto;height:auto;overflow:hidden;white-space:nowrap}.trk .blk span{padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.trk .qh{top:5px;bottom:5px;left:0;right:auto;height:auto;border-radius:6px;overflow:visible;white-space:nowrap;padding:0 0 0 5px;align-items:flex-start;padding-top:4px;font-size:10px}
+.trk:hover .qh.on{display:flex}
+.trk .ap{padding:4px 8px 4px 10px}.trk .ap.xs{padding:4px 3px 4px 7px;justify-content:flex-start}.trk .ap.xs .l1{font-size:11px;letter-spacing:-.01em}.trk .ap.xs .l2{font-size:10px}.trk .ap.xs .l1 span{text-overflow:clip}
+.trk .ap .rz{left:auto;top:0;bottom:0;right:0;width:8px;height:auto;cursor:ew-resize}.trk .ap .rz::after{left:auto;right:2px;bottom:50%;margin:0 0 -11px;width:3px;height:22px}
+body.resizing,body.resizing *{cursor:ew-resize!important}
+.now.v{top:0;bottom:0;width:2px;height:auto}.now.v::before{top:-5px;left:-4px}
 .side{width:340px;flex:none;display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,transparent);white-space:nowrap}
 .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
@@ -390,29 +413,37 @@ function waitList(){
 }
 
 /* ---------- agenda ---------- */
-function apBlock(a,t,hg,left,width){
-  const p=pat(a.pid),q=S.q.trim().toLowerCase(),dim=q&&!(p.n+' '+p.ow+' '+a.mo+' '+TY[a.ty].n).toLowerCase().includes(q),xs=hg<34;
-  const mv=a.st==='pre'||a.st==='arr';
-  return `<button class="ap${mv?' mv':''}${a.id===S.sel?' sel':''}${dim?' dim':''}${a.st==='abs'?' abs':''}${a.st==='fin'?' fin':''}${xs?' xs':''}" style="--c:${TY[a.ty].c};top:${t+1}px;height:${Math.max(hg-2,16)}px;left:${left};width:${width}" data-a="ap" data-k="${a.id}" aria-label="${esc(fmt(a.s)+' '+TY[a.ty].n+' '+p.n+', '+p.ow+', '+ST[a.st])}">
-  <span class="l1">${ic(p.sp,13)}<span>${esc(p.n)}${xs?` <small style="font-weight:600;opacity:.7">${fmt(a.s)}</small>`:''}</span></span>
-  ${!xs?`<span class="l2">${fmt(a.s)} · ${esc(p.ow)}</span>`:''}${hg>=54?`<span class="l3">${esc(a.mo)}</span>`:''}${a.st!=='pre'&&!xs?`<span class="s"><i class="sd ${a.st}"></i></span>`:''}${mv&&!xs?'<span class="rz" data-rz="1"></span>':''}</button>`;
+function apBlock(a,left,width,top,height){
+  const p=pat(a.pid),q=S.q.trim().toLowerCase(),dim=q&&!(p.n+' '+p.ow+' '+a.mo+' '+TY[a.ty].n).toLowerCase().includes(q);
+  const mv=a.st==='pre'||a.st==='arr',xs=a.dur<=20,big=a.dur>=45&&height>=60;
+  const tip=`${fmt(a.s)} – ${fmt(end(a))} · ${TY[a.ty].n} · ${p.n} (${p.ow}) · ${a.mo} · ${ST[a.st]}`;
+  return `<button class="ap${mv?' mv':''}${a.id===S.sel?' sel':''}${dim?' dim':''}${a.st==='abs'?' abs':''}${a.st==='fin'?' fin':''}${xs?' xs':''}" style="--c:${TY[a.ty].c};left:${left};width:${width};top:${top}px;height:${height}px" data-a="ap" data-k="${a.id}" title="${esc(tip)}" aria-label="${esc(tip)}">
+  <span class="l1">${xs?'':ic(p.sp,13)}<span>${esc(p.n)}</span></span>${xs&&height>=40?`<span class="l2">${fmt(a.s)}</span>`:''}${!xs&&height>=34?`<span class="l2">${fmt(a.s)}${a.dur>=30?' · '+esc(p.ow):''}</span>`:''}${big?`<span class="l3">${esc(a.mo)}</span>`:''}
+  ${a.st!=='pre'&&!xs?`<span class="s"><i class="sd ${a.st}"></i></span>`:''}${mv&&!xs?'<span class="rz" data-rz="1"></span>':''}</button>`;
 }
 function grid(){
-  const day=S.view==='day',ds=days(),H=(H1-H0)*R,colsN=day?ROOMS.length:ds.length,cols=`52px repeat(${colsN},minmax(0,1fr))`;
-  const head=day?ROOMS.map(r=>`<div class="dh"><small>${r==='Bloc'?'Bloc opératoire':r}</small><b>${ic(r==='Domicile'?'door':r==='Bloc'?'syr':'paw',15)}<em>${onDay(S.cur).filter(a=>a.room===r).length} RDV</em></b></div>`).join('')
-    :ds.map(d=>`<button class="dh${same(d,TODAY)?' t':''}" data-a="dayview" data-k="${ymd(d)}" aria-label="Voir le ${DOW[wd(d)]} ${d.getDate()} par salle"><small>${same(d,TODAY)?"Aujourd'hui":DOW[wd(d)]}</small><b>${d.getDate()}<em>${onDay(d).length}</em></b></button>`).join('');
-  const gut=[];for(let i=0;i<(H1-H0)*4;i++){const m=i%4,t=i*Q;if(m===0)gut.push(`<span class="hh" style="top:${i?t:7}px">${String(H0+i/4).padStart(2,'0')}:00</span>`);else gut.push(`<span class="qq" style="top:${t}px">${m*15}</span>`)}
-  let h=`<div class="gh" style="grid-template-columns:${cols}"><span></span>${head}</div><div class="gb" style="grid-template-columns:${cols};height:${H}px"><div class="gut">${gut.join('')}</div>`;
-  const lines=Array.from({length:(H1-H0)*4-1},(_,i)=>{const m=(i+1)%4;return `<div class="hl${m===0?'':m===2?' h2':' q'}" style="top:${(i+1)*Q}px"></div>`}).join('');
-  const blk=(a,b,txt,cls='')=>b>a?`<div class="blk${cls}" style="top:${(a-H0)*R}px;height:${(b-a)*R}px">${txt}</div>`:'';
-  const closedBlocks=d=>{const hh=hrs(d);if(!hh.open)return blk(H0,H1,'Fermé',' cl');
-    return blk(H0,Math.min(hh.s,H1),hh.s-H0>=.75?'Fermé':'',' cl')+blk(Math.max(hh.e,H0),H1,H1-hh.e>=.75?'Fermé':'',' cl')+(hh.lunch&&hh.le>hh.ls?blk(Math.max(hh.ls,H0),Math.min(hh.le,H1),'Pause de midi'):'')};
-  const cd=day?ROOMS.map(r=>({k:ymd(S.cur),room:r,list:onDay(S.cur).filter(a=>a.room===r),t:false})):ds.map(d=>({k:ymd(d),room:'',list:onDay(d),t:same(d,TODAY)}));
-  cd.forEach(c=>{h+=`<div class="col${c.t?' t':''}" data-a="slot" data-k="${c.k}" data-r="${c.room}">${lines}${closedBlocks(c.k)}<div class="qh" aria-hidden="true"></div>`;
-    lanes(c.list.filter(a=>end(a)>H0&&a.s<H1)).forEach(({a,i,n})=>{const s=Math.max(a.s,H0),t=(s-H0)*R,hg=(Math.min(end(a),H1)-s)*R;h+=apBlock(a,t,hg,`calc(${i/n*100}% + 3px)`,`calc(${100/n}% - 6px)`)});h+='</div>'});
-  const ti=day?(same(S.cur,TODAY)?0:-1):ds.findIndex(d=>same(d,TODAY));
-  if(ti>=0&&nowH>=H0&&nowH<=H1)h+=`<div class="now" style="top:${(nowH-H0)*R}px;left:calc(52px + (100% - 52px) / ${colsN} * ${day?0:ti});width:calc((100% - 52px) / ${colsN} * ${day?colsN:1})"></div>`;
-  return h+'</div>';
+  const day=S.view==='day',ds=days(),span=H1-H0,NQ=span*4,pc=h=>(h-H0)/span*100,RH=day?112:88,QW=40;
+  // en-tête : les heures
+  let ax='';for(let i=0;i<=NQ;i++){const h=H0+i/4,m=i%4;
+    if(m===0)ax+=`<span class="ax${i===0?' first':i===NQ?' last':''}" style="left:${pc(h)}%">${String(h).padStart(2,'0')}:00</span><i class="tk hr" style="left:${pc(h)}%"></i>`;
+    else ax+=`<i class="tk${m===2?' h2':''}" style="left:${pc(h)}%"></i>`}
+  let out=`<div class="tl" style="width:${118+NQ*QW}px"><div class="hx"><span class="cn">${day?'Salles':'Jours'}</span><div class="axis">${ax}</div></div><div class="rows">`;
+  const blk=(a,b,txt,cls='')=>b>a?`<div class="blk${cls}" style="left:${pc(a)}%;width:${pc(b)-pc(a)}%"><span>${txt}</span></div>`:'';
+  const closed=k=>{const hh=hrs(k);if(!hh.open)return blk(H0,H1,'Fermé',' cl');
+    return blk(H0,Math.min(hh.s,H1),hh.s-H0>=1?'Fermé':'',' cl')+blk(Math.max(hh.e,H0),H1,H1-hh.e>=1?'Fermé':'',' cl')+(hh.lunch&&hh.le>hh.ls?blk(Math.max(hh.ls,H0),Math.min(hh.le,H1),'Pause de midi'):'')};
+  const bg=`background-image:linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:calc(100% / ${span}) 100%,calc(100% / ${NQ}) 100%`;
+  const rows=day?ROOMS.map(r=>{const l=onDay(S.cur).filter(a=>a.room===r);return {k:ymd(S.cur),room:r,list:l,t:false,
+      lab:`<div class="rl"><small>${r==='Bloc'?'Bloc opératoire':r}</small><b>${ic(r==='Domicile'?'door':r==='Bloc'?'syr':'paw',15)}<em>${l.length} RDV</em></b></div>`}})
+    :ds.map(d=>{const t=same(d,TODAY),l=onDay(d);return {k:ymd(d),room:'',list:l,t,
+      lab:`<button class="rl${t?' t':''}" data-a="dayview" data-k="${ymd(d)}" aria-label="Voir le ${DOW[wd(d)]} ${d.getDate()} par salle"><small>${t?"Aujourd'hui":DOW[wd(d)]}</small><b>${d.getDate()} <span class="mo">${MS[d.getMonth()]}</span><em>${l.length}</em></b></button>`}});
+  rows.forEach(r=>{
+    out+=`<div class="row${r.t?' t':''}" style="height:${RH}px">${r.lab}<div class="trk" data-a="slot" data-k="${r.k}" data-r="${r.room}" style="${bg}">${closed(r.k)}<div class="qh" aria-hidden="true"></div>`;
+    lanes(r.list.filter(a=>end(a)>H0&&a.s<H1)).forEach(({a,i,n})=>{const s0=Math.max(a.s,H0),e0=Math.min(end(a),H1),hh=(RH-12)/n;
+      out+=apBlock(a,`calc(${pc(s0)}% + 1px)`,`calc(${pc(e0)-pc(s0)}% - 2px)`,6+i*hh,Math.max(16,hh-4))});
+    out+='</div></div>'});
+  const ti=day?(same(S.cur,TODAY)?0:-1):rows.findIndex(r=>r.t);
+  if(ti>=0&&nowH>=H0&&nowH<=H1)out+=`<div class="now v" style="left:calc(118px + (100% - 118px) * ${(nowH-H0)/span})"></div>`;
+  return out+'</div></div>';
 }
 function agenda(){
   const ds=days(),a=ds[0],b=ds[ds.length-1],day=S.view==='day',sel=S.appts.find(x=>x.id===S.sel);
@@ -422,7 +453,7 @@ function agenda(){
   <label class="srch">${ic('search',16)}<input id="q" placeholder="Filtrer l’agenda…" aria-label="Filtrer l’agenda" value="${esc(S.q)}"></label>
   <div class="seg" role="group" aria-label="Affichage"><button class="${day?'on':''}" data-a="view" data-k="day">Jour · salles</button><button class="${day?'':'on'}" data-a="view" data-k="week">Semaine</button></div>
   <button class="pb" data-a="nav" data-k="-1" aria-label="Précédent">‹</button><button class="pb" data-a="today">Aujourd'hui</button><button class="pb" data-a="nav" data-k="1" aria-label="Suivant">›</button><button class="btn pr" data-a="add" style="border-radius:99px;height:36px">${ic('plus',16)} Rendez-vous</button></div>
-  <p class="hint">${ic('clock',14)} Glissez un rendez-vous pour le déplacer${day?' (d’une salle à l’autre aussi)':' d’un jour à l’autre'} · tirez son bord inférieur pour changer la durée</p>
+  <p class="hint">${ic('clock',14)} Glissez un rendez-vous pour le déplacer${day?' (d’une salle à l’autre aussi)':' d’un jour à l’autre'} · tirez son bord droit pour changer la durée</p>
   <div class="ag"><div class="calw">${grid()}</div><aside class="side">${sel?`<div class="card">${apPanel(sel)}</div>`:`<div class="card">${dayCard()}</div><div class="card"><div class="ch"><h2>Salle d’attente</h2></div>${waitList()}</div>`}</aside></div></div>`;
 }
 function dayCard(){
@@ -552,12 +583,14 @@ function cmdBox(){
 /* ---------- rendu ---------- */
 function render(){
   if(DRAG){DRAG.pending=true;return}
-  const ae=document.activeElement,id=ae&&ae.id,pos=ae&&ae.selectionStart,sc=document.querySelector('.content')?.scrollTop||0;
+  const ae=document.activeElement,id=ae&&ae.id,pos=ae&&ae.selectionStart,sc=document.querySelector('.content')?.scrollTop||0,cx=document.querySelector('.calw')?.scrollLeft;
   setRange();
   const pages={home,agenda,wait:waitPage,patients,billing,stock,stats,settings};
   root.innerHTML=`<div class="shell">${titlebar()}<div class="body">${dock()}<section class="main glass">${header()}<div class="content">${pages[S.tab]()}</div></section></div></div>`
     +(S.dlg?dialog():'')+(S.toast?`<div class="toast glass" role="status">${esc(S.toast.msg)}${S.toast.undo?'<button data-a="undo">Annuler</button>':''}</div>`:'');
   const c=document.querySelector('.content');if(c)c.scrollTop=sc;
+  const cw=document.querySelector('.calw');if(cw){const key=S.tab+S.view+(S.view==='day'?ymd(S.cur):ymd(mon(S.cur)));
+    if(key!==render.key||cx==null){const inView=days().some(d=>same(d,TODAY))&&nowH>=H0&&nowH<=H1;cw.scrollLeft=inView?Math.max(0,(nowH-H0-1)*160):0}else cw.scrollLeft=cx;render.key=key}
   if(id){const n=document.getElementById(id);if(n&&n.tagName==='INPUT'){n.focus();if(pos!=null)try{n.setSelectionRange(pos,pos)}catch(e){}}}
   if(S.dlg==='cmd'&&id!=='cq')document.getElementById('cq')?.focus();
 }
@@ -570,8 +603,8 @@ root.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,k=b.dataset.k,c=cur();
   if(a==='bg'&&ev.target!==b)return;
-  if(a==='slot'){if(ev.target.closest('.ap'))return;const r=b.getBoundingClientRect(),z=parseFloat(getComputedStyle(root).zoom)||1;
-    const t=Math.min(H1-.25,Math.max(H0,H0+Math.floor((ev.clientY-r.top)/(R*z)*4)/4)),hp=hoursProblem(k,t,t+.25);
+  if(a==='slot'){if(ev.target.closest('.ap'))return;const r=b.getBoundingClientRect(),NQ=(H1-H0)*4;
+    const t=Math.min(H1-.25,Math.max(H0,H0+Math.floor((ev.clientX-r.left)/r.width*NQ)/4)),hp=hoursProblem(k,t,t+.25);
     if(hp)return toast(hp);
     return openAdd({d:k,s:t,room:b.dataset.r||'Salle 1'})}
   if(b.tagName==='BUTTON')ev.preventDefault();
@@ -645,12 +678,11 @@ document.addEventListener('keydown',ev=>{
 });
 /* ---------- repère du quart d'heure survolé ---------- */
 root.addEventListener('pointermove',ev=>{
-  if(DRAG)return;const col=ev.target.closest('.col');document.querySelectorAll('.qh.on').forEach(n=>{if(!col||!col.contains(n))n.classList.remove('on')});
-  if(!col||ev.target.closest('.ap'))return col&&col.querySelector('.qh')?.classList.remove('on');
-  const q=col.querySelector('.qh'),z=parseFloat(getComputedStyle(root).zoom)||1,r=col.getBoundingClientRect(),i=Math.floor((ev.clientY-r.top)/(Q*z));
-  const t=H0+i/4,p=hoursProblem(col.dataset.k,t,t+.25);
-  if(p){q.classList.remove('on');return}
-  q.style.top=(i*Q)+'px';q.textContent='+ '+fmt(t);q.classList.add('on');
+  if(DRAG)return;const tr=ev.target.closest('.trk');document.querySelectorAll('.qh.on').forEach(n=>{if(!tr||!tr.contains(n))n.classList.remove('on')});
+  if(!tr)return;const q=tr.querySelector('.qh');if(ev.target.closest('.ap')){q.classList.remove('on');return}
+  const NQ=(H1-H0)*4,r=tr.getBoundingClientRect(),i=Math.max(0,Math.min(NQ-1,Math.floor((ev.clientX-r.left)/r.width*NQ))),t=H0+i/4;
+  if(hoursProblem(tr.dataset.k,t,t+.25)){q.classList.remove('on');return}
+  q.style.left=(i/NQ*100)+'%';q.style.width=(100/NQ)+'%';q.textContent='+ '+fmt(t);q.classList.add('on');
 });
 /* ---------- glisser-déposer des rendez-vous ---------- */
 let DRAG=null,JUST=false;
@@ -661,35 +693,31 @@ function conflict(a,d,s,dur,room){
   const o=S.appts.find(x=>x.id!==a.id&&x.d===d&&x.room===room&&x.st!=='abs'&&x.s<e-1e-6&&end(x)>s+1e-6);
   return o?`${room} occupée (${pat(o.pid).n})`:'';
 }
-function dragCols(){return S.view==='day'?ROOMS.map(r=>({d:ymd(S.cur),room:r})):days().map(d=>({d:ymd(d),room:null}))}
-function geo(){const gb=document.querySelector('.gb');if(!gb)return null;const z=parseFloat(getComputedStyle(root).zoom)||1,r=gb.getBoundingClientRect(),cols=dragCols();
-  return {gb,z,r,cols,colW:(r.width/z-52)/cols.length}}
+const hourAt=(tr,x)=>{const r=tr.getBoundingClientRect();return H0+(x-r.left)/r.width*(H1-H0)};
+function trackAt(y){const ts=[...document.querySelectorAll('.trk')];let best=null,bd=1e9;
+  for(const t of ts){const r=t.getBoundingClientRect();const d=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0;if(d<bd){bd=d;best=t}}return best}
 root.addEventListener('pointerdown',ev=>{
   if(ev.button!==0)return;
   const el=ev.target.closest('.ap.mv');if(!el||S.tab!=='agenda')return;
-  const a=S.appts.find(x=>x.id===+el.dataset.k),g=geo();if(!a||!g)return;
-  const y=(ev.clientY-g.r.top)/g.z;
-  DRAG={a,el,mode:ev.target.dataset.rz?'resize':'move',x0:ev.clientX,y0:ev.clientY,off:y/R-(a.s-H0),started:false,
+  const a=S.appts.find(x=>x.id===+el.dataset.k),tr=el.closest('.trk');if(!a||!tr)return;
+  DRAG={a,el,tr0:tr,mode:ev.target.dataset.rz?'resize':'move',x0:ev.clientX,y0:ev.clientY,off:hourAt(tr,ev.clientX)-a.s,started:false,
     t:{d:a.d,s:a.s,dur:a.dur,room:a.room},bad:''};
 });
 function dragMove(ev){
   const D=DRAG;if(!D)return;
   if(!D.started){if(Math.hypot(ev.clientX-D.x0,ev.clientY-D.y0)<5)return;D.started=true;D.el.classList.add('lifted');document.body.classList.add(D.mode==='move'?'dragging':'resizing');
-    D.ghost=document.createElement('div');D.ghost.className='ghost';D.ghost.style.setProperty('--c',TY[D.a.ty].c);document.querySelector('.gb').appendChild(D.ghost)}
+    D.ghost=document.createElement('div');D.ghost.className='ghost';D.ghost.style.setProperty('--c',TY[D.a.ty].c)}
   ev.preventDefault();
   const c=document.querySelector('.content'),cr=c.getBoundingClientRect();
-  if(ev.clientY>cr.bottom-70)c.scrollTop+=14;else if(ev.clientY<cr.top+40)c.scrollTop-=14;
-  const g=geo(),x=(ev.clientX-g.r.left)/g.z,y=(ev.clientY-g.r.top)/g.z,a=D.a;
-  let ci=D.mode==='move'?Math.max(0,Math.min(g.cols.length-1,Math.floor((x-52)/g.colW))):g.cols.findIndex(k=>k.d===a.d&&(k.room===null||k.room===a.room));
-  if(ci<0)ci=0;
-  const col=g.cols[ci];
-  if(D.mode==='move'){D.t.s=Math.max(H0,Math.min(H1-a.dur/60,snap(y/R+H0-D.off,.25)));D.t.d=col.d;D.t.room=col.room||a.room;D.t.dur=a.dur}
-  else{const e=Math.max(a.s+10/60,Math.min(H1,snap(y/R+H0,5/60)));D.t.dur=Math.round((e-a.s)*60);D.t.s=a.s;D.t.d=a.d;D.t.room=a.room}
+  if(ev.clientY>cr.bottom-50)c.scrollTop+=12;else if(ev.clientY<cr.top+30)c.scrollTop-=12;
+  const a=D.a,tr=D.mode==='move'?trackAt(ev.clientY):D.tr0,h=hourAt(tr,ev.clientX),span=H1-H0;
+  if(D.mode==='move'){D.t.s=Math.max(H0,Math.min(H1-a.dur/60,snap(h-D.off,.25)));D.t.d=tr.dataset.k;D.t.room=tr.dataset.r||a.room;D.t.dur=a.dur}
+  else{const e=Math.max(a.s+10/60,Math.min(H1,snap(h,5/60)));D.t.dur=Math.round((e-a.s)*60);D.t.s=a.s;D.t.d=a.d;D.t.room=a.room}
   D.bad=conflict(a,D.t.d,D.t.s,D.t.dur,D.t.room);
-  document.querySelectorAll('.col.over').forEach(n=>n.classList.remove('over'));
-  document.querySelectorAll('.col')[ci]?.classList.add('over');
+  document.querySelectorAll('.row.over').forEach(n=>n.classList.remove('over'));tr.parentElement.classList.add('over');
+  if(D.ghost.parentNode!==tr)tr.appendChild(D.ghost);
   const p=pat(a.pid),dd2=pd(D.t.d);
-  Object.assign(D.ghost.style,{left:(52+ci*g.colW+3)+'px',width:(g.colW-6)+'px',top:((D.t.s-H0)*R+1)+'px',height:Math.max(18,D.t.dur/60*R-2)+'px'});
+  Object.assign(D.ghost.style,{left:((D.t.s-H0)/span*100)+'%',width:(D.t.dur/60/span*100)+'%',top:'5px',bottom:'5px'});
   D.ghost.classList.toggle('bad',!!D.bad);
   D.ghost.innerHTML=`<div class="gl"><b>${ic(p.sp,13)}${esc(p.n)}</b><span>${S.view==='day'?esc(D.t.room):cap(DOW[wd(dd2)].slice(0,3))+'. '+dd2.getDate()} · ${fmt(D.t.s)} – ${fmt(D.t.s+D.t.dur/60)}</span>${D.bad?`<span class="why">${esc(D.bad)}</span>`:''}</div>`;
 }
