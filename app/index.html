@@ -47,7 +47,11 @@ radial-gradient(900px 600px at 70% 100%,#2E3B38 0,transparent 65%),radial-gradie
 .top{display:flex;align-items:center;gap:14px;padding:16px 20px 10px}
 .clinic{display:flex;align-items:center;gap:12px;width:280px}
 .clinic .sym{height:54px;width:auto;flex:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
-.clinic .wm{display:block;height:21px;width:auto;margin:2px 0 4px}.clinic small{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12px}
+.clinic .wm{display:block;height:26px;width:auto}
+.brandtxt{display:inline-flex;flex-direction:column;gap:6px;width:max-content}
+.tagline{display:flex;align-items:center;gap:7px;color:#8FB3E3;font:500 8px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.tagline::before,.tagline::after{content:"";flex:1;min-width:10px;height:1px;background:currentColor;opacity:.85}
+.tagline.lg{font-size:10.5px;gap:10px}.clinic small{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12px}
 .clinic small::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--grn)}
 .ask{flex:1;max-width:520px;margin:0 auto;height:44px;border-radius:22px;display:flex;align-items:center;gap:10px;padding:0 8px 0 10px;background:var(--glass2);border:1px solid var(--ln);color:var(--mu);text-align:left}
 .ask:hover{background:var(--glass3)}.ask .orb{width:28px;height:28px;border-radius:50%;background:conic-gradient(from 200deg,#86AEE6,#7C9CFF,#F29CC4,#F5B84A,#86AEE6);box-shadow:0 0 14px rgba(124,156,255,.45);flex:none}
@@ -355,7 +359,7 @@ function updBadge(){const u=S.upd;if(!u)return '';
   if(u.state==='downloading')return `<span class="upd">Mise à jour… ${u.percent||0} %</span>`;return ''}
 function header(){
   const h=NOW.getHours(),hi=h<5||h>=18?'Bonsoir':'Bonjour';
-  return `<div class="top"><div class="clinic"><img class="sym" src="img/symbole.png" alt=""><div><img class="wm" src="img/nom.png" alt="Vetsana"><small>${(()=>{const h=hrs(TODAY);return h.open?`Ouvert aujourd’hui · ${fmt(h.s)}–${fmt(h.e)}`:'Fermé aujourd’hui'})()}</small></div></div>
+  return `<div class="top"><div class="clinic"><img class="sym" src="img/symbole.png" alt=""><div class="brandtxt"><img class="wm" src="img/nom.png" alt="Vetsana"><span class="tagline">Gestion vétérinaire</span></div></div>
   <button class="ask" data-a="cmd"><span class="orb"></span><span>Rechercher un patient, un propriétaire, un rendez-vous…</span>${ic('mic',16)}<kbd>Ctrl K</kbd></button>
   <div class="rt">${updBadge()}<button class="ib" data-a="tab" data-k="patients" aria-label="Rappels de vaccins">${ic('bell',18)}${dueVacs().length?'<span class="bd"></span>':''}</button><span class="hi"><span class="me">DR</span>${hi}, Docteur ${ic('chev',14)}</span></div></div>`;
 }
@@ -502,7 +506,7 @@ function settings(){
   <table class="tbl" style="background:none"><thead><tr><th>Acte</th><th class="num">Durée (min)</th><th class="num">Tarif (€)</th><th class="num">Afficher</th></tr></thead><tbody>
   ${Object.keys(TY).map(k=>`<tr><td><span class="tag" style="--c:${TY[k].c}">${TY[k].n}</span></td><td class="num"><input class="tin" type="number" min="5" step="5" value="${TY[k].m}" data-set="m" data-k="${k}" aria-label="Durée ${TY[k].n}"></td><td class="num"><input class="tin" type="number" min="0" step="1" value="${TY[k].p}" data-set="p" data-k="${k}" aria-label="Tarif ${TY[k].n}"></td>
   <td class="num"><input type="checkbox" ${S.hidden[k]?'':'checked'} data-set="h" data-k="${k}" aria-label="Afficher ${TY[k].n}" style="width:18px;height:18px;accent-color:#86AEE6"></td></tr>`).join('')}</tbody></table></div>
-  <div style="display:flex;flex-direction:column;gap:14px"><div class="card" style="display:flex;align-items:center;gap:18px"><img src="img/symbole.png" alt="" style="height:84px"><div><img src="img/nom.png" alt="Vetsana" style="height:34px;display:block"><img src="img/sous-titre.png" alt="Cabinet vétérinaire" style="height:14px;display:block;margin-top:10px"></div></div><div class="card"><div class="ch"><h2>Données</h2></div><p class="mu" style="margin-top:0">${DESK?'Vos données sont enregistrées automatiquement sur cet ordinateur.':'Aperçu : les données ne sont pas enregistrées. Dans le programme installé, elles le sont automatiquement sur l’ordinateur.'}</p>
+  <div style="display:flex;flex-direction:column;gap:14px"><div class="card" style="display:flex;align-items:center;gap:18px"><img src="img/symbole.png" alt="" style="height:84px"><div><img src="img/nom.png" alt="Vetsana" style="height:34px;display:block"><span class="tagline lg" style="margin-top:10px">Gestion vétérinaire</span></div></div><div class="card"><div class="ch"><h2>Données</h2></div><p class="mu" style="margin-top:0">${DESK?'Vos données sont enregistrées automatiquement sur cet ordinateur.':'Aperçu : les données ne sont pas enregistrées. Dans le programme installé, elles le sont automatiquement sur l’ordinateur.'}</p>
   ${S.ver?`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px"><span class="mu">VETSANA version ${esc(S.ver)}</span>${updLine()}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="reset">Recharger les données d’exemple</button>${S.sample?'<button class="btn dg" data-a="wipe">Vider pour commencer avec mes données</button>':''}</div></div></div></div>`);
 }
 
