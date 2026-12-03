@@ -20,18 +20,27 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
-// Mises à jour : on vérifie au démarrage puis toutes les 2 heures (programme installé uniquement)
+// Mises à jour : vérification au démarrage, toutes les 5 minutes,
+// et quand on revient sur la fenêtre (programme installé uniquement)
+let lastCheck = 0, ready = false;
+function checkUpdates(force) {
+  if (!app.isPackaged || ready) return Promise.resolve();
+  if (!force && Date.now() - lastCheck < 60 * 1000) return Promise.resolve();
+  lastCheck = Date.now();
+  return autoUpdater.checkForUpdates().catch(() => send({ state: 'error' }));
+}
 function setupUpdates() {
   if (!app.isPackaged) return;
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('update-available', (i) => send({ state: 'downloading', version: i.version, percent: 0 }));
   autoUpdater.on('download-progress', (p) => send({ state: 'downloading', percent: Math.round(p.percent) }));
-  autoUpdater.on('update-downloaded', (i) => send({ state: 'ready', version: i.version }));
+  autoUpdater.on('update-not-available', () => send({ state: 'none' }));
+  autoUpdater.on('update-downloaded', (i) => { ready = true; send({ state: 'ready', version: i.version }); });
   autoUpdater.on('error', () => send({ state: 'error' }));
-  const check = () => autoUpdater.checkForUpdates().catch(() => {});
-  setTimeout(check, 4000);
-  setInterval(check, 2 * 60 * 60 * 1000);
+  setTimeout(() => checkUpdates(true), 4000);
+  setInterval(() => checkUpdates(true), 5 * 60 * 1000);
+  app.on('browser-window-focus', () => checkUpdates(false));
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -51,7 +60,8 @@ ipcMain.handle('win:min', () => win && win.minimize());
 ipcMain.handle('win:max', () => { if (!win) return; win.isMaximized() ? win.unmaximize() : win.maximize(); });
 ipcMain.handle('win:close', () => win && win.close());
 ipcMain.handle('app:version', () => app.getVersion());
-ipcMain.handle('upd:install', () => autoUpdater.quitAndInstall());
+ipcMain.handle('upd:install', () => autoUpdater.quitAndInstall(true, true));
+ipcMain.handle('upd:check', () => { if (!app.isPackaged) { send({ state: 'dev' }); return; } send({ state: 'checking' }); return checkUpdates(true); });
 
 ipcMain.handle('data:load', () => {
   try { return JSON.parse(fs.readFileSync(dataFile(), 'utf8')); } catch { return null; }

@@ -328,6 +328,12 @@ function dock(){
   return `<nav class="dock glass" aria-label="Navigation">${b('home','home','Aperçu')}${b('agenda','cal','Agenda')}${b('wait','wait','Salle d’attente',wait)}${b('patients','paw','Patients',dv)}
   <span class="sep"></span>${b('billing','euro','Facturation',tc)}${b('stock','box','Stock',ls)}${b('stats','chart','Rapports')}<span class="sep"></span>${b('settings','gear','Réglages')}<span class="me" title="Mon profil">DR</span></nav>`;
 }
+function updLine(){const u=S.upd||{};
+  if(u.state==='ready')return `<button class="btn pr" data-a="updinstall">Redémarrer pour la version ${esc(u.version||'')}</button>`;
+  if(u.state==='downloading')return `<span class="pill">Téléchargement… ${u.percent||0} %</span>`;
+  if(u.state==='checking')return `<span class="pill">Recherche…</span>`;
+  const msg=u.state==='none'?'<span class="pill" style="color:var(--grn)">À jour</span>':u.state==='error'?'<span class="pill" style="color:var(--red)">Pas de connexion</span>':'';
+  return msg+`<button class="btn" data-a="updcheck">Rechercher une mise à jour</button>`}
 function updBadge(){const u=S.upd;if(!u)return '';
   if(u.state==='ready')return `<button class="upd" data-a="updinstall">${ic('plus',14)} Redémarrer pour la version ${esc(u.version||'')}</button>`;
   if(u.state==='downloading')return `<span class="upd">Mise à jour… ${u.percent||0} %</span>`;return ''}
@@ -467,7 +473,7 @@ function settings(){
   ${Object.keys(TY).map(k=>`<tr><td><span class="tag" style="--c:${TY[k].c}">${TY[k].n}</span></td><td class="num"><input class="tin" type="number" min="5" step="5" value="${TY[k].m}" data-set="m" data-k="${k}" aria-label="Durée ${TY[k].n}"></td><td class="num"><input class="tin" type="number" min="0" step="1" value="${TY[k].p}" data-set="p" data-k="${k}" aria-label="Tarif ${TY[k].n}"></td>
   <td class="num"><input type="checkbox" ${S.hidden[k]?'':'checked'} data-set="h" data-k="${k}" aria-label="Afficher ${TY[k].n}" style="width:18px;height:18px;accent-color:#86AEE6"></td></tr>`).join('')}</tbody></table></div>
   <div style="display:flex;flex-direction:column;gap:14px"><div class="card" style="display:flex;align-items:center;gap:18px"><img src="img/symbole.png" alt="" style="height:84px"><div><img src="img/nom.png" alt="Vetsana" style="height:34px;display:block"><img src="img/sous-titre.png" alt="Cabinet vétérinaire" style="height:14px;display:block;margin-top:10px"></div></div><div class="card"><div class="ch"><h2>Données</h2></div><p class="mu" style="margin-top:0">${DESK?'Vos données sont enregistrées automatiquement sur cet ordinateur.':'Aperçu : les données ne sont pas enregistrées. Dans le programme installé, elles le sont automatiquement sur l’ordinateur.'}</p>
-  ${S.ver?`<p class="mu">VETSANA version ${esc(S.ver)} · mises à jour automatiques</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="reset">Recharger les données d’exemple</button>${S.sample?'<button class="btn dg" data-a="wipe">Vider pour commencer avec mes données</button>':''}</div></div></div></div>`);
+  ${S.ver?`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px"><span class="mu">VETSANA version ${esc(S.ver)}</span>${updLine()}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="reset">Recharger les données d’exemple</button>${S.sample?'<button class="btn dg" data-a="wipe">Vider pour commencer avec mes données</button>':''}</div></div></div></div>`);
 }
 
 /* ---------- dialogues ---------- */
@@ -535,6 +541,7 @@ root.addEventListener('click',ev=>{
   if(!S.pats.length&&['add','addfor'].includes(a)){return set({dlg:'pat',err:'',form:{n:'',sp:'chien',race:'',sx:'',age:'',kg:'',ow:'',tel:'',vac:'',al:''}})}
   switch(a){
     case 'updinstall':return window.vetsana.installUpdate();
+    case 'updcheck':return window.vetsana.checkUpdate();
     case 'wmin':return window.vetsana.minimize();case 'wmax':return window.vetsana.maximize();case 'wclose':return window.vetsana.close();
     case 'tab':return set({tab:k,sel:null,dlg:null});
     case 'cmd':return set({dlg:'cmd',cmdq:'',cmdi:0});
