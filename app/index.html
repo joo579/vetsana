@@ -341,7 +341,8 @@ const end=a=>a.s+a.dur/60;
 const vis=()=>S.appts.filter(a=>!S.hidden[a.ty]);
 const onDay=d=>{const k=ymd(d);return vis().filter(a=>a.d===k).sort((x,y)=>x.s-y.s)};
 const hrs=d=>S.hours[wd(typeof d==='string'?pd(d):d)];
-const days=()=>S.view==='day'?[S.cur]:Array.from({length:S.hours[6].open?7:6},(_,i)=>addD(mon(S.cur),i));
+/* vue Semaine : 7 jours glissants, la première ligne est le jour de départ (aujourd'hui par défaut) ; les jours fermés sont masqués */
+const days=()=>S.view==='day'?[S.cur]:Array.from({length:7},(_,i)=>addD(S.cur,i)).filter((d,i)=>i===0||hrs(d).open);
 function setRange(){const o=S.hours.filter(h=>h.open&&h.e>h.s);H0=o.length?Math.floor(Math.min(...o.map(h=>h.s))):8;H1=o.length?Math.ceil(Math.max(...o.map(h=>h.e))):19;if(H1-H0<4)H1=H0+4}
 function hoursProblem(d,s,e){const h=hrs(d);
   if(!h.open)return 'Cabinet fermé ce jour-là';
@@ -449,7 +450,7 @@ function agenda(){
   const ds=days(),a=ds[0],b=ds[ds.length-1],day=S.view==='day',sel=S.appts.find(x=>x.id===S.sel);
   const title=day?cap(DOW[wd(S.cur)])+' '+S.cur.getDate()+' '+ML[S.cur.getMonth()]:cap(ML[S.cur.getMonth()])+' '+S.cur.getFullYear();
   const rng=day?(same(S.cur,TODAY)?"Aujourd'hui · ":'')+onDay(S.cur).length+' rendez-vous':short(a)+' – '+short(b);
-  return `<div class="fade"><div class="h1row"><h1>${title}</h1><span class="chip">S${isoW(a)}</span><span class="mu">${rng}</span><span class="sp"></span>
+  return `<div class="fade"><div class="h1row"><h1>${title}</h1><span class="chip">${day?`S${isoW(a)}`:'7 jours'}</span><span class="mu">${rng}</span><span class="sp"></span>
   <label class="srch">${ic('search',16)}<input id="q" placeholder="Filtrer l’agenda…" aria-label="Filtrer l’agenda" value="${esc(S.q)}"></label>
   <div class="seg" role="group" aria-label="Affichage"><button class="${day?'on':''}" data-a="view" data-k="day">Jour · salles</button><button class="${day?'':'on'}" data-a="view" data-k="week">Semaine</button></div>
   <button class="pb" data-a="nav" data-k="-1" aria-label="Précédent">‹</button><button class="pb" data-a="today">Aujourd'hui</button><button class="pb" data-a="nav" data-k="1" aria-label="Suivant">›</button><button class="btn pr" data-a="add" style="border-radius:99px;height:36px">${ic('plus',16)} Rendez-vous</button></div>
@@ -589,7 +590,7 @@ function render(){
   root.innerHTML=`<div class="shell">${titlebar()}<div class="body">${dock()}<section class="main glass">${header()}<div class="content">${pages[S.tab]()}</div></section></div></div>`
     +(S.dlg?dialog():'')+(S.toast?`<div class="toast glass" role="status">${esc(S.toast.msg)}${S.toast.undo?'<button data-a="undo">Annuler</button>':''}</div>`:'');
   const c=document.querySelector('.content');if(c)c.scrollTop=sc;
-  const cw=document.querySelector('.calw');if(cw){const key=S.tab+S.view+(S.view==='day'?ymd(S.cur):ymd(mon(S.cur)));
+  const cw=document.querySelector('.calw');if(cw){const key=S.tab+S.view+ymd(S.cur);
     if(key!==render.key||cx==null){const inView=days().some(d=>same(d,TODAY))&&nowH>=H0&&nowH<=H1;cw.scrollLeft=inView?Math.max(0,(nowH-H0-1)*160):0}else cw.scrollLeft=cx;render.key=key}
   if(id){const n=document.getElementById(id);if(n&&n.tagName==='INPUT'){n.focus();if(pos!=null)try{n.setSelectionRange(pos,pos)}catch(e){}}}
   if(S.dlg==='cmd'&&id!=='cq')document.getElementById('cq')?.focus();
