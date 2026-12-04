@@ -217,7 +217,12 @@ body.resizing,body.resizing *{cursor:ew-resize!important}
 .hb{display:flex;flex-direction:column;gap:10px;margin-top:10px}.hbi{display:grid;grid-template-columns:130px 1fr 36px;gap:10px;align-items:center;font-size:13px}
 .hbi u{height:10px;border-radius:5px;background:rgba(255,255,255,.07);text-decoration:none;overflow:hidden}.hbi u i{display:block;height:100%;background:var(--c)}
 .note{font-size:12px;color:var(--mu2)}
-.ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px 8px}
+.thq{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;border-radius:12px;transition:background .15s}
+.thq:hover{background:rgba(255,255,255,.05)}.thq b{font-size:11px;font-weight:700;color:var(--mu);text-align:center;line-height:1.2}
+.thq .sq{position:relative;width:58px;height:58px;border-radius:14px;border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 12px rgba(0,0,0,.3);transition:transform .15s}
+.thq:hover .sq{transform:scale(1.07)}.thq .sq i{position:absolute;right:7px;bottom:7px;width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.25)}
+.thq.on .sq{outline:2.5px solid var(--br);outline-offset:3px}.thq.on b{color:var(--ink)}
 .cust{margin-top:16px;padding:16px;border-radius:16px;border:1.5px dashed var(--ln)}.cust.on{border:1.5px solid var(--br);box-shadow:0 0 0 3px rgba(var(--brr),.18)}
 .act{font-style:normal;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--br);color:var(--onbr);vertical-align:middle}
 .cgrid{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}
@@ -395,7 +400,43 @@ const THEME_LIST=[
 {k:'graphite',n:'Graphite · orange',d:'Gris anthracite',p:{h:220,s:8,l:8,a:'#FFA25C'}},
 {k:'minuit',n:'Minuit · or',d:'Marine et doré',p:{h:225,s:45,l:5,a:'#F2C46B'}},
 {k:'poudre',n:'Rose poudré',d:'Rose et prune',p:{h:330,s:18,l:10,a:'#F5A8C8'}},
-{k:'glacier',n:'Glacier',d:'Bleu glacé',p:{h:195,s:20,l:11,a:'#BFE6F5'}}];
+{k:'glacier',n:'Glacier',d:'Bleu glacé',p:{h:195,s:20,l:11,a:'#BFE6F5'}},
+{k:'menthe',n:'Menthe',d:'',p:{h:160,s:30,l:8,a:'#9BE3C3'}},
+{k:'jade',n:'Jade',d:'',p:{h:155,s:40,l:6,a:'#5FD39A'}},
+{k:'lagon',n:'Lagon',d:'',p:{h:185,s:45,l:7,a:'#5FD6E0'}},
+{k:'turquoise',n:'Turquoise',d:'',p:{h:178,s:50,l:6,a:'#3FD9C8'}},
+{k:'azur',n:'Azur',d:'',p:{h:205,s:55,l:8,a:'#74B9FF'}},
+{k:'saphir',n:'Saphir',d:'',p:{h:225,s:55,l:7,a:'#7C9CFF'}},
+{k:'cobalt',n:'Cobalt',d:'',p:{h:230,s:60,l:6,a:'#6F8CFF'}},
+{k:'indigo',n:'Indigo',d:'',p:{h:240,s:40,l:7,a:'#9A9BFF'}},
+{k:'amethyste',n:'Améthyste',d:'',p:{h:270,s:35,l:8,a:'#C49BFF'}},
+{k:'violette',n:'Violette',d:'',p:{h:280,s:40,l:7,a:'#D08CFF'}},
+{k:'magenta',n:'Magenta',d:'',p:{h:310,s:40,l:7,a:'#F27BD0'}},
+{k:'framboise',n:'Framboise',d:'',p:{h:335,s:45,l:7,a:'#FF7FA8'}},
+{k:'cerise',n:'Cerise',d:'',p:{h:350,s:50,l:6,a:'#FF6B81'}},
+{k:'rubis',n:'Rubis',d:'',p:{h:355,s:45,l:5,a:'#FF5C6C'}},
+{k:'grenat',n:'Grenat',d:'',p:{h:345,s:30,l:6,a:'#E88A9A'}},
+{k:'terracotta',n:'Terracotta',d:'',p:{h:15,s:40,l:8,a:'#F0906A'}},
+{k:'cuivre',n:'Cuivre',d:'',p:{h:22,s:45,l:7,a:'#F2A06B'}},
+{k:'ambre',n:'Ambre',d:'',p:{h:32,s:50,l:7,a:'#FFB547'}},
+{k:'miel',n:'Miel',d:'',p:{h:40,s:40,l:8,a:'#F7C85C'}},
+{k:'moutarde',n:'Moutarde',d:'',p:{h:48,s:40,l:7,a:'#E6C84A'}},
+{k:'citron',n:'Citron',d:'',p:{h:58,s:35,l:7,a:'#E6E26A'}},
+{k:'lime',n:'Lime',d:'',p:{h:85,s:35,l:7,a:'#B4E36B'}},
+{k:'mousse',n:'Mousse',d:'',p:{h:95,s:25,l:7,a:'#A9D47A'}},
+{k:'pistache',n:'Pistache',d:'',p:{h:105,s:25,l:9,a:'#B9E39A'}},
+{k:'sauge',n:'Sauge',d:'',p:{h:130,s:12,l:9,a:'#A8D5B5'}},
+{k:'pierre',n:'Pierre',d:'',p:{h:40,s:6,l:9,a:'#D9CBB0'}},
+{k:'taupe',n:'Taupe',d:'',p:{h:25,s:10,l:9,a:'#D8B9A0'}},
+{k:'anthracite',n:'Anthracite',d:'',p:{h:0,s:0,l:7,a:'#E8E2D6'}},
+{k:'charbon-rouge',n:'Charbon · rouge',d:'',p:{h:0,s:0,l:6,a:'#FF6B6B'}},
+{k:'charbon-vert',n:'Charbon · vert',d:'',p:{h:0,s:0,l:6,a:'#7ED6A5'}},
+{k:'acier',n:'Acier',d:'',p:{h:210,s:10,l:10,a:'#A9C2DB'}},
+{k:'brume',n:'Brume',d:'',p:{h:220,s:15,l:13,a:'#C8D6EA'}},
+{k:'aurore',n:'Aurore',d:'',p:{h:300,s:25,l:8,a:'#FFB38A'}},
+{k:'crepuscule',n:'Crépuscule',d:'',p:{h:260,s:35,l:6,a:'#F5A06B'}},
+{k:'tropique',n:'Tropique',d:'',p:{h:170,s:40,l:6,a:'#FFB547'}},
+{k:'abysse',n:'Abysse',d:'',p:{h:200,s:60,l:4,a:'#4FC9E0'}}];
 const ACCENTS=['#FF6B6B','#FF8A65','#FFA25C','#F5B84A','#F2C46B','#E6DA6A','#C8D46A','#9BE36B','#7ED6A5','#4FD1B5','#3CC2B9','#4FC9E0','#6CC4F0','#8FB3E3','#86A8FF','#7C9CFF','#9F8CFF','#B9A6FF','#D08CFF','#E08FD6','#F5A8C8','#F28BA3','#E8E2D6','#BFE6F5'];
 function applyTheme(){
   const r=document.documentElement,t=THEME_LIST.find(x=>x.k===S.theme);
@@ -407,8 +448,9 @@ function prevStyle(p){const v=buildVars(p);return `background:radial-gradient(12
 function themeCard(){
   const c=curParams(),isP=S.theme==='perso';
   return `<div class="card" style="margin-bottom:14px"><div class="ch"><h2>Apparence</h2><span class="mu" style="font-size:12px">Un clic pour essayer, le choix est enregistré</span></div>
-  <div class="ths">${THEME_LIST.map(t=>`<button class="thc${S.theme===t.k?' on':''}" data-a="theme" data-k="${t.k}" aria-pressed="${S.theme===t.k}">
-  <span class="sw" style="${prevStyle(t.p)}"><i style="background:${buildVars(t.p).br}"></i><u></u><u class="b"></u></span><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>
+  <div class="ths">${THEME_LIST.map(t=>{const v=buildVars(t.p);return `<button class="thq${S.theme===t.k?' on':''}" data-a="theme" data-k="${t.k}" aria-pressed="${S.theme===t.k}" title="${esc(t.n+(t.d?' — '+t.d:''))}">
+  <span class="sq" style="background:linear-gradient(145deg,${v.w1} 0%,${v.g1} 55%,${v.g2} 100%)"><i style="background:${v.br}"></i></span><b>${t.n}</b></button>`}).join('')}</div>
+  <p class="note" style="margin:10px 0 0">${THEME_LIST.length} thèmes · chaque carré montre la couleur du fond, la pastille celle de l’accent.</p>
   <div class="cust${isP?' on':''}"><div class="ch" style="margin:4px 0 12px"><h2>Sur mesure ${isP?'<em class="act">Actif</em>':''}</h2><span class="mu" style="font-size:12px">Partez d’un thème ci-dessus puis ajustez</span></div>
   <div class="cgrid"><div class="cprev" id="cprev" style="${prevStyle(c)}"><span class="cp1"></span><span class="cp2"></span><span class="cp3" style="background:${buildVars(c).br}"></span></div>
   <div class="ctl">
