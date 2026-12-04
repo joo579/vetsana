@@ -399,10 +399,10 @@ function buildVars(p){
     ov:A(0,s*.5,l-2,.55),av1:rgb2hx(mix(acc,[255,255,255],.45)),av2:rgb2hx(mix(acc,[0,0,0],.3)),avt:rgb2hx(dark),bar1:rgb2hx(mix(acc,[255,255,255],.35)),bar2:rgb2hx(mix(acc,[0,0,0],.35)),
     fgr:'255,255,255',well:'rgba(0,0,0,.14)',hatch:'rgba(0,0,0,.16)',field:'rgba(0,0,0,.25)',emf:'none',red:'#FF6B6B',amb:'#F5B84A',grn:'#4ADE80',alt:'#FFC2C2',vig:'rgba(0,0,0,.45)',lg1:H(0,Math.min(s,30)*.4,96),lg2:accHx};
 }
+const themeVars=t=>({...buildVars(t.p),...(t.x||{})});
 const VAR_KEYS=Object.keys(buildVars({h:0,s:0,l:8,a:'#888888'}));
 const THEME_LIST=[
-{k:'depart',n:"Départ",c:"Vetsana",p:{h:30,s:30,l:7,a:'#3CC2B9'}},
-{k:'chaud-bleu-logo',n:"Chaud · bleu logo",c:"Vetsana",p:{h:30,s:30,l:7,a:'#86AEE6'}},
+{k:'depart',n:"Départ",c:"Vetsana",p:{h:30,s:14,l:9,a:'#86AEE6'},x:{bg0:'#17130F',w1:'#6B5038',w2:'#4A5232',w3:'#2E3B38',w4:'#4A3424',g1:'#2A221B',g2:'#14110E',beam:'rgba(255,226,180,.10)',glass:'rgba(26,24,22,.52)',ink:'#F3F0EA',mu:'rgba(243,240,234,.62)',mu2:'rgba(243,240,234,.42)',onbr:'#0C1A19',pane:'rgba(32,29,26,.85)',tip:'rgba(20,18,16,.94)',apb:'rgba(20,18,16,.35)',gh:'rgba(20,18,16,.55)',cn:'rgba(36,32,28,.96)',rl:'rgba(33,30,27,.97)',bdb:'#2A2420',rlt:'#25303F',rlh:'#2C2925',rlth:'#2B384A',av1:'#F2C9A0',av2:'#C98B6B',avt:'#2A1A10',lg1:'#F3F0EA',lg2:'#86AEE6'}},
 {k:'bleu-vetsana',n:"Bleu Vetsana",c:"Vetsana",p:{h:216,s:45,l:8,a:'#8FB3E3'}},
 {k:'ardoise',n:"Ardoise",c:"Vetsana",p:{h:216,s:12,l:7,a:'#8FB3E3'}},
 {k:'nuit',n:"Nuit",c:"Vetsana",p:{h:218,s:60,l:4,a:'#A9C6EE'}},
@@ -591,7 +591,7 @@ const CATS=[...new Set(THEME_LIST.map(t=>t.c))];
 const LOGO_RS=1.2000,LOGO_RN=5.6714;
 const ACCENTS=['#FF6B6B','#FF8A65','#FFA25C','#F5B84A','#F2C46B','#E6DA6A','#C8D46A','#9BE36B','#7ED6A5','#4FD1B5','#3CC2B9','#4FC9E0','#6CC4F0','#8FB3E3','#86A8FF','#7C9CFF','#9F8CFF','#B9A6FF','#D08CFF','#E08FD6','#F5A8C8','#F28BA3','#E8E2D6','#BFE6F5'];
 function applyTheme(){
-  const r=document.documentElement,t=THEME_LIST.find(x=>x.k===S.theme),p=t?t.p:S.custom,v=buildVars(p);
+  const r=document.documentElement,t=THEME_LIST.find(x=>x.k===S.theme),p=t?t.p:S.custom,v=t?themeVars(t):buildVars(p);
   for(const k in v)if(k!=='lg1'&&k!=='lg2')r.style.setProperty('--'+k,v[k]);
   const L=S.logo||{mode:'theme'},light=p.l>=50;
   const c=L.mode==='custom'?[L.c1,L.c2]:L.mode==='origin'?(light?['#223C66','#5C7CA4']:['#F3F0EA','#8FB3E3']):[v.lg1,v.lg2];
@@ -601,7 +601,7 @@ const curParams=()=>{const t=THEME_LIST.find(x=>x.k===S.theme);return {...(t?t.p
 function prevStyle(p){const v=buildVars(p);return `background:radial-gradient(120px 80px at 15% 20%,${v.w1},transparent 70%),radial-gradient(120px 90px at 90% 20%,${v.w2},transparent 70%),linear-gradient(160deg,${v.g1},${v.g2})`}
 function themeCard(){
   const c=curParams(),isP=S.theme==='perso',cat=S.thcat||'all',light=c.l>=50,L=S.logo;
-  const sq=t=>{const v=buildVars(t.p);return `<button class="thq${S.theme===t.k?' on':''}" data-a="theme" data-k="${t.k}" aria-pressed="${S.theme===t.k}" title="${esc(t.n+' — '+t.c)}">
+  const sq=t=>{const v=themeVars(t);return `<button class="thq${S.theme===t.k?' on':''}" data-a="theme" data-k="${t.k}" aria-pressed="${S.theme===t.k}" title="${esc(t.n+' — '+t.c)}">
     <span class="sq${t.p.m?' met':''}" style="background:linear-gradient(145deg,${v.w1} 0%,${v.g1} 55%,${v.g2} 100%)"><i style="background:${v.brg}"></i></span><b>${t.n}</b></button>`};
   const chips=`<div class="cats"><button class="${cat==='all'?'on':''}" data-a="thcat" data-k="all">Tous · ${THEME_LIST.length}</button>${CATS.map(k=>`<button class="${cat===k?'on':''}" data-a="thcat" data-k="${esc(k)}">${k} · ${THEME_LIST.filter(t=>t.c===k).length}</button>`).join('')}</div>`;
   const grid=(cat==='all'?CATS:[cat]).map(k=>`<div class="tcat"><h3>${k}</h3><div class="ths">${THEME_LIST.filter(t=>t.c===k).map(sq).join('')}</div></div>`).join('');
@@ -623,7 +623,7 @@ function themeCard(){
   <div class="seg2"><button class="${S.ctab!=='logo'?'on':''}" data-a="ctab" data-k="theme">Thème</button><button class="${S.ctab==='logo'?'on':''}" data-a="ctab" data-k="logo">Logo</button></div></div>
   ${S.ctab==='logo'?tabLogo:tabTheme}</div></div>`;
 }
-function load(d){if(!d||!Array.isArray(d.pats)||!Array.isArray(d.appts))return;Object.assign(S,{pats:d.pats,appts:d.appts,stock:d.stock,uid:d.uid||900,sample:!!d.sample});if(Array.isArray(d.hours)&&d.hours.length===7)S.hours=d.hours;if(d.theme&&(d.theme==='perso'||THEME_LIST.some(t=>t.k===d.theme)))S.theme=d.theme;if(d.custom&&d.custom.a)S.custom=d.custom;if(d.logo&&d.logo.mode)S.logo=d.logo;if(d.theme==='bleu')S.theme='bleu-vetsana';else if(d.theme&&!THEME_LIST.some(t=>t.k===d.theme)&&d.theme!=='perso')S.theme='bleu-vetsana';if(d.ty)for(const k in d.ty)if(TY[k])Object.assign(TY[k],d.ty[k])}
+function load(d){if(!d||!Array.isArray(d.pats)||!Array.isArray(d.appts))return;if(d.theme==='chaud-bleu-logo')d.theme='depart';Object.assign(S,{pats:d.pats,appts:d.appts,stock:d.stock,uid:d.uid||900,sample:!!d.sample});if(Array.isArray(d.hours)&&d.hours.length===7)S.hours=d.hours;if(d.theme&&(d.theme==='perso'||THEME_LIST.some(t=>t.k===d.theme)))S.theme=d.theme;if(d.custom&&d.custom.a)S.custom=d.custom;if(d.logo&&d.logo.mode)S.logo=d.logo;if(d.theme==='bleu')S.theme='bleu-vetsana';else if(d.theme&&!THEME_LIST.some(t=>t.k===d.theme)&&d.theme!=='perso')S.theme='bleu-vetsana';if(d.ty)for(const k in d.ty)if(TY[k])Object.assign(TY[k],d.ty[k])}
 load(sample());
 
 /* ---------- sauvegarde (programme de bureau) ---------- */
