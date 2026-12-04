@@ -157,7 +157,9 @@ button.rl:hover{background:#2C2925}button.rl.t:hover{background:#2B384A}
 .trk .qh{top:5px;bottom:5px;left:0;right:auto;height:auto;border-radius:6px;overflow:visible;white-space:nowrap;padding:0 0 0 5px;align-items:flex-start;padding-top:4px;font-size:10px}
 .trk:hover .qh.on{display:flex}
 .trk .ap{padding:4px 8px 4px 10px}.trk .ap.xs{padding:4px 3px 4px 7px;justify-content:flex-start}.trk .ap.xs .l1{font-size:11px;letter-spacing:-.01em}.trk .ap.xs .l2{font-size:10px}.trk .ap.xs .l1 span{text-overflow:clip}
-.trk .ap .rz{left:auto;top:0;bottom:0;right:0;width:8px;height:auto;cursor:ew-resize}.trk .ap .rz::after{left:auto;right:2px;bottom:50%;margin:0 0 -11px;width:3px;height:22px}
+.trk .ap .rz{top:0;bottom:0;width:9px;height:auto;cursor:ew-resize;z-index:2}.trk .ap .rz.l{left:0;right:auto}.trk .ap .rz.r{right:0;left:auto}
+.trk .ap .rz::after{bottom:50%;margin:0 0 -10px;width:3px;height:20px;left:3px;right:auto;opacity:0}.trk .ap:hover .rz::after{opacity:.55}.trk .ap .rz:hover::after{opacity:1}
+.trk .ap{cursor:pointer}.trk .ap.mv{cursor:grab}
 body.resizing,body.resizing *{cursor:ew-resize!important}
 .now.v{top:0;bottom:0;width:2px;height:auto}.now.v::before{top:-5px;left:-4px}
 .side{width:340px;flex:none;display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
@@ -420,7 +422,7 @@ function apBlock(a,left,width,top,height){
   const tip=`${fmt(a.s)} – ${fmt(end(a))} · ${TY[a.ty].n} · ${p.n} (${p.ow}) · ${a.mo} · ${ST[a.st]}`;
   return `<button class="ap${mv?' mv':''}${a.id===S.sel?' sel':''}${dim?' dim':''}${a.st==='abs'?' abs':''}${a.st==='fin'?' fin':''}${xs?' xs':''}" style="--c:${TY[a.ty].c};left:${left};width:${width};top:${top}px;height:${height}px" data-a="ap" data-k="${a.id}" title="${esc(tip)}" aria-label="${esc(tip)}">
   <span class="l1">${xs?'':ic(p.sp,13)}<span>${esc(p.n)}</span></span>${xs&&height>=40?`<span class="l2">${fmt(a.s)}</span>`:''}${!xs&&height>=34?`<span class="l2">${fmt(a.s)}${a.dur>=30?' · '+esc(p.ow):''}</span>`:''}${big?`<span class="l3">${esc(a.mo)}</span>`:''}
-  ${a.st!=='pre'&&!xs?`<span class="s"><i class="sd ${a.st}"></i></span>`:''}${mv&&!xs?'<span class="rz" data-rz="1"></span>':''}</button>`;
+  ${a.st!=='pre'&&!xs?`<span class="s"><i class="sd ${a.st}"></i></span>`:''}${a.st!=='abs'?'<span class="rz l" data-rz="l" title="Tirer pour changer l’heure de début"></span><span class="rz r" data-rz="r" title="Tirer pour changer l’heure de fin"></span>':''}</button>`;
 }
 function grid(){
   const day=S.view==='day',ds=days(),span=H1-H0,NQ=span*4,pc=h=>(h-H0)/span*100,RH=day?112:88,QW=40;
@@ -454,7 +456,7 @@ function agenda(){
   <label class="srch">${ic('search',16)}<input id="q" placeholder="Filtrer l’agenda…" aria-label="Filtrer l’agenda" value="${esc(S.q)}"></label>
   ${day?'<button class="pb" data-a="view" data-k="week">‹ Retour à l’agenda</button>':''}
   ${day?`<button class="pb" data-a="nav" data-k="-1" aria-label="Jour précédent">‹</button><button class="pb" data-a="today">Aujourd'hui</button><button class="pb" data-a="nav" data-k="1" aria-label="Jour suivant">›</button>`:''}<button class="btn pr" data-a="add" style="border-radius:99px;height:36px">${ic('plus',16)} Rendez-vous</button></div>
-  <p class="hint">${ic('clock',14)} Glissez un rendez-vous pour le déplacer${day?' (d’une salle à l’autre aussi)':' d’un jour à l’autre'} · tirez son bord droit pour changer la durée</p>
+  <p class="hint">${ic('clock',14)} Glissez un rendez-vous pour le déplacer${day?' (d’une salle à l’autre aussi)':' d’un jour à l’autre'} · tirez ses bords gauche ou droit pour l’étirer</p>
   <div class="ag"><div class="calw">${grid()}</div><aside class="side">${sel?`<div class="card">${apPanel(sel)}</div>`:`<div class="card">${dayCard()}</div><div class="card"><div class="ch"><h2>Salle d’attente</h2></div>${waitList()}</div>`}</aside></div></div>`;
 }
 function dayCard(){
@@ -699,9 +701,10 @@ function trackAt(y){const ts=[...document.querySelectorAll('.trk')];let best=nul
   for(const t of ts){const r=t.getBoundingClientRect();const d=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0;if(d<bd){bd=d;best=t}}return best}
 root.addEventListener('pointerdown',ev=>{
   if(ev.button!==0)return;
-  const el=ev.target.closest('.ap.mv');if(!el||S.tab!=='agenda')return;
-  const a=S.appts.find(x=>x.id===+el.dataset.k),tr=el.closest('.trk');if(!a||!tr)return;
-  DRAG={a,el,tr0:tr,mode:ev.target.dataset.rz?'resize':'move',x0:ev.clientX,y0:ev.clientY,off:hourAt(tr,ev.clientX)-a.s,started:false,
+  const el=ev.target.closest('.ap');if(!el||S.tab!=='agenda')return;
+  const side=ev.target.dataset.rz||'',a=S.appts.find(x=>x.id===+el.dataset.k),tr=el.closest('.trk');if(!a||!tr)return;
+  if(!side&&!el.classList.contains('mv'))return;if(side&&a.st==='abs')return;
+  DRAG={a,el,tr0:tr,side,mode:side?'resize':'move',x0:ev.clientX,y0:ev.clientY,off:hourAt(tr,ev.clientX)-a.s,started:false,
     t:{d:a.d,s:a.s,dur:a.dur,room:a.room},bad:''};
 });
 function dragMove(ev){
@@ -713,6 +716,7 @@ function dragMove(ev){
   if(ev.clientY>cr.bottom-50)c.scrollTop+=12;else if(ev.clientY<cr.top+30)c.scrollTop-=12;
   const a=D.a,tr=D.mode==='move'?trackAt(ev.clientY):D.tr0,h=hourAt(tr,ev.clientX),span=H1-H0;
   if(D.mode==='move'){D.t.s=Math.max(H0,Math.min(H1-a.dur/60,snap(h-D.off,.25)));D.t.d=tr.dataset.k;D.t.room=tr.dataset.r||a.room;D.t.dur=a.dur}
+  else if(D.side==='l'){const e0=end(a),st=Math.min(e0-10/60,Math.max(H0,snap(h,5/60)));D.t.s=st;D.t.dur=Math.round((e0-st)*60);D.t.d=a.d;D.t.room=a.room}
   else{const e=Math.max(a.s+10/60,Math.min(H1,snap(h,5/60)));D.t.dur=Math.round((e-a.s)*60);D.t.s=a.s;D.t.d=a.d;D.t.room=a.room}
   D.bad=conflict(a,D.t.d,D.t.s,D.t.dur,D.t.room);
   document.querySelectorAll('.row.over').forEach(n=>n.classList.remove('over'));tr.parentElement.classList.add('over');
@@ -734,7 +738,7 @@ function dragEnd(ev,cancel){
   Object.assign(a,{d:t.d,s:t.s,dur:t.dur,room:t.room});S.sel=a.id;
   S.undoFn=()=>Object.assign(a,prev);
   const p=pat(a.pid),nd=pd(a.d);
-  toast(D.mode==='move'?`${p.n} déplacé : ${cap(DOW[wd(nd)])} ${nd.getDate()} à ${fmt(a.s)}${S.view==='day'?' · '+a.room:''}`:`${p.n} : durée ${a.dur} min`,true);
+  toast(D.mode==='move'?`${p.n} déplacé : ${cap(DOW[wd(nd)])} ${nd.getDate()} à ${fmt(a.s)}${S.view==='day'?' · '+a.room:''}`:`${p.n} : ${fmt(a.s)} – ${fmt(end(a))} (${a.dur} min)`,true);
 }
 window.addEventListener('pointermove',dragMove,{passive:false});
 window.addEventListener('pointerup',e=>dragEnd(e,false));

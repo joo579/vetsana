@@ -1,7 +1,7 @@
 {
   "name": "vetsana",
   "productName": "VETSANA",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Logiciel de cabinet vétérinaire : agenda, patients, facturation, stock",
   "author": "joo579",
   "main": "main.js",
