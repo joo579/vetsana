@@ -889,7 +889,7 @@ function agenda(){
   <div class="agb"><div class="bb"><button data-a="tab" data-k="wait"><i class="sd" style="background:var(--grn)"></i>${ic('wait',20)}<span>Salle d’attente · <b>${w} patient${w>1?'s':''}</b></span></button><span class="bsep"></span>
   <button ${nx?`data-a="ap" data-k="${nx.id}"`:'disabled'}><i class="sd" style="background:var(--br)"></i>${ic('cal',20)}<span>Prochain rendez-vous · <b>${nx?fmt(nx.s)+' · '+esc(pat(nx.pid).n):'aucun'}</b></span></button><span class="bsep"></span>
   <button data-a="urg"><i class="sd" style="background:${urg?'var(--red)':'var(--mu2)'}"></i>${ic('warn',20)}<span>Urgences · <b>${urg}</b></span></button></div>
-  <button class="fab" data-a="add" aria-label="Nouveau rendez-vous" title="Nouveau rendez-vous (N)">${ic('plus',28)}</button></div>${grid.pop}</div>`;
+  <button class="fab" data-a="add" aria-label="Nouveau rendez-vous" title="Nouveau rendez-vous (N)">${ic('plus',28)}</button></div></div>`;
 }
 function dayCard(){
   const tl=onDay(TODAY),done=tl.filter(a=>a.st==='fin').length,cash=tl.filter(a=>a.paid).reduce((s,a)=>s+price(a),0),tc=toCash().length;
@@ -1026,19 +1026,18 @@ function placePop(){const pop=document.querySelector('.pop'),cd=document.querySe
   if(!cd||!vb){pop.style.visibility='hidden';return}
   const z=parseFloat(root.style.zoom)||1,r=cd.getBoundingClientRect(),v=vb.getBoundingClientRect(),W=innerWidth,H=innerHeight,w=pop.offsetWidth*z,h=pop.offsetHeight*z;
   if(r.bottom<v.top+4||r.top>v.bottom-4){pop.style.visibility='hidden';return}
-  const cs=[...document.querySelectorAll('.vcol')],ci=cs.indexOf(cd.closest('.vcol')),right=ci<Math.ceil(cs.length/2);let x=right?r.right+4:r.left-4-w;x=Math.max(10,Math.min(W-w-10,x));
-  const y=Math.max(10,Math.min(H-h-10,r.top-14));
-  Object.assign(pop.style,{left:x/z+'px',top:y/z+'px',visibility:'visible'});
-  const q=pop.getBoundingClientRect();if(Math.abs(q.left-x)>.5||Math.abs(q.top-y)>.5)Object.assign(pop.style,{left:(2*x-q.left)/z+'px',top:(2*y-q.top)/z+'px'})}
+  const cs=[...document.querySelectorAll('.vcol')],ci=cs.indexOf(cd.closest('.vcol')),right=ci<Math.ceil(cs.length/2);let x=right?r.right:r.left-w;x=Math.max(10,Math.min(W-w-10,x));
+  const y=Math.max(10,Math.min(H-h-10,r.top));
+  Object.assign(pop.style,{left:x/z+'px',top:y/z+'px',visibility:'visible'});}
 root.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('vbody'))placePop()},true);
-addEventListener('resize',placePop);
+addEventListener('resize',placePop);root.addEventListener('animationend',placePop);
 function render(){
   if(DRAG){DRAG.pending=true;return}
   const ae=document.activeElement,id=ae&&ae.id,pos=ae&&ae.selectionStart,sc=document.querySelector('.content')?.scrollTop||0,vy=document.querySelector('.vbody')?.scrollTop;
   setRange();applyTheme();
   const pages={home,agenda,wait:waitPage,patients,billing,stock,stats,settings};
   root.innerHTML=`<div class="shell">${titlebar()}<div class="body">${dock()}<section class="main glass">${header()}<div class="content">${pages[S.tab]()}</div></section></div></div>`
-    +(S.dlg?dialog():'')+(S.toast?`<div class="toast glass" role="status">${esc(S.toast.msg)}${S.toast.undo?'<button data-a="undo">Annuler</button>':''}</div>`:'');
+    +(S.tab==='agenda'&&S.view!=='month'?grid.pop||'':'')+(S.dlg?dialog():'')+(S.toast?`<div class="toast glass" role="status">${esc(S.toast.msg)}${S.toast.undo?'<button data-a="undo">Annuler</button>':''}</div>`:'');
   const c=document.querySelector('.content');if(c)c.scrollTop=sc;
   const vb=document.querySelector('.vbody');if(vb){const key=S.tab+S.view+(S.view==='day'?ymd(S.cur):'');
     if(key!==render.key||vy==null){const inView=days().some(d=>same(d,TODAY))&&nowH>=H0&&nowH<=H1;vb.scrollTop=inView?Math.max(0,(Math.floor(nowH)-1-H0)*(grid.hh||80)):0}else vb.scrollTop=vy;render.key=key}
