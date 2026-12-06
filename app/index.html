@@ -285,20 +285,20 @@ body.resizing,body.resizing *{cursor:ew-resize!important}
 /* ===== agenda façon « verre fumé » ===== */
 .serif{font-family:Cambria,"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:500;letter-spacing:0}
 .content:has(.agp){overflow:hidden;display:flex;flex-direction:column}
-.agp{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.agp{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 .agh{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:2px}
 .agh h1{margin:0;font-size:40px;line-height:1.05}
 .vsep{width:1px;height:26px;background:var(--ln);flex:none}
 .rngh{font-size:19px;color:var(--mu)}
 .sc{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 16px;border-radius:99px;background:var(--glass2);border:1px solid var(--ln);font-size:14px;font-weight:600;white-space:nowrap}
 .sc svg{color:var(--mu)}button.sc:hover{background:var(--glass3)}
-.agt{display:flex;align-items:center;gap:14px;padding:7px 10px 7px 8px;border-radius:99px;background:var(--glass2);border:1px solid var(--ln);flex-wrap:wrap}
+.agt{display:flex;align-items:center;gap:12px;padding:7px 8px 7px 22px;border-radius:99px;flex-wrap:nowrap!important;min-width:0;background:var(--glass2);border:1px solid var(--ln);flex-wrap:wrap}
 .vet{display:flex;align-items:center;gap:9px;white-space:nowrap}.vet b{font-size:15px;font-weight:700}.vet .mu{font-size:14px}
 .av{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:linear-gradient(145deg,var(--av1),var(--av2));color:var(--avt);flex:none}
 .av i{position:absolute;right:-1px;bottom:0;width:10px;height:10px;border-radius:50%;background:var(--grn);border:2px solid var(--pane)}
 .nv{display:flex;align-items:center;gap:8px;font-size:18px;white-space:nowrap}
 .ar{width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;color:var(--mu)}.ar:hover{background:var(--glass3);color:var(--ink)}
-.agt .srch{height:36px;width:220px}
+.agt .srch{height:36px;width:200px}.agt h1{margin:0;font-size:28px;line-height:1;white-space:nowrap}.agt .sc{height:36px;padding:0 13px;font-size:13.5px}.agt .pb{height:34px}
 .vs{display:flex;padding:3px;border-radius:99px;background:rgba(var(--fgr),.05);border:1px solid var(--ln)}
 .vs button{height:32px;padding:0 20px;border-radius:99px;font-size:14px;font-weight:600;color:var(--mu)}.vs button.on{background:var(--brg);color:var(--onbr);box-shadow:0 4px 14px rgba(var(--brr),.35)}
 .cal{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:24px;background:var(--glass2);border:1px solid var(--ln);overflow:hidden}
@@ -370,7 +370,9 @@ body.resizing,body.resizing *{cursor:ns-resize!important}
 .dos{display:grid;grid-template-columns:130px 1fr;gap:18px;align-items:start}
 .dhist{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto}.dhist div{display:flex;gap:10px;align-items:center;font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(var(--fgr),.04)}.dhist .dt{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}.dhist small{color:var(--mu);margin-left:auto;white-space:nowrap}
 @media (max-width:1500px){.agh h1{font-size:34px}.sc{height:36px;padding:0 13px;font-size:13px}.rngh{font-size:17px}.agt .srch{width:170px}.bb button{font-size:14.5px}}
-@media (max-width:1380px){.rngh,.agh>.vsep{display:none}.vet .mu{display:none}}
+@media (max-width:1560px){.agt .srch{width:150px}.agt h1{font-size:24px}}
+@media (max-width:1420px){.agt .sc{padding:0 10px;font-size:12.5px;gap:6px}.agt .srch{display:none}.agt .nv{font-size:15px}.agt .pb{padding:0 10px}}
+.agt>*{flex-shrink:0}.agt .sp{flex:1 1 0;min-width:0}
 </style>
 </head>
 <body>
@@ -880,11 +882,9 @@ function agenda(){
   const rng=v==='month'?cap(ML[S.mcur.getMonth()])+' '+S.mcur.getFullYear():v==='day'?cap(DOW[wd(S.cur)])+' '+S.cur.getDate()+' '+ML[S.cur.getMonth()]:rangeTxt(ds[0],ds[ds.length-1]);
   const nv=v==='month'?'mnav':v==='day'?'nav':'',arr=d=>nv?`<button class="ar" data-a="${nv}" data-k="${d}" aria-label="${d<0?'Précédent':'Suivant'}">${d<0?'‹':'›'}</button>`:'';
   const tl=onDay(TODAY),w=tl.filter(a=>a.st==='arr').length,nx=tl.find(a=>a.st==='pre'&&end(a)>nowH),urg=tl.filter(a=>a.ty==='urg'&&a.st!=='fin'&&a.st!=='abs').length;
-  return `<div class="agp fade"><div class="agh"><h1 class="serif">Votre agenda</h1><span class="vsep"></span><span class="rngh serif">${cap(DOW[TI])} ${TODAY.getDate()} ${ML[TODAY.getMonth()]} ${TODAY.getFullYear()}</span><span class="sp"></span>
-  <span class="sc">${ic('cal',18)}${st.n} rendez-vous aujourd’hui</span><button class="sc" data-a="tab" data-k="wait">${ic('paw',18)}${st.wait} en attente</button><span class="sc" title="Temps réservé sur les heures d’ouverture d’aujourd’hui">${ic('clock',18)}${st.occ} % d’occupation</span></div>
-  <div class="agt"><span class="vet"><span class="av">${vetIni()}<i></i></span><b>${esc(vetName())}</b><span class="mu">· ${esc((S.vet&&S.vet.sp)||'Médecine générale')}</span></span><span class="vsep"></span>
-  <span class="nv">${arr(-1)}<span class="serif">${rng}</span>${arr(1)}</span><span class="vsep"></span>${v!=='week'?`<button class="pb" data-a="today">Aujourd’hui</button>`:''}
-  <label class="srch">${ic('search',16)}<input id="q" placeholder="Filtrer l’agenda…" aria-label="Filtrer l’agenda" value="${esc(S.q)}"></label><span class="sp"></span>
+  return `<div class="agp fade"><div class="agt"><h1 class="serif">Votre agenda</h1>${nv?`<span class="vsep"></span><span class="nv">${arr(-1)}<span class="serif">${rng}</span>${arr(1)}</span><button class="pb" data-a="today">Aujourd’hui</button>`:''}<span class="vsep"></span>
+  <span class="sc">${ic('cal',17)}${st.n} rendez-vous aujourd’hui</span><button class="sc" data-a="tab" data-k="wait">${ic('paw',17)}${st.wait} en attente</button><span class="sc" title="Temps réservé sur les heures d’ouverture d’aujourd’hui">${ic('clock',17)}${st.occ} % d’occupation</span>
+  <span class="sp"></span>${v==='month'?'':`<label class="srch">${ic('search',16)}<input id="q" placeholder="Filtrer l’agenda…" aria-label="Filtrer l’agenda" value="${esc(S.q)}"></label>`}
   <div class="vs"><button class="${v!=='month'?'on':''}" data-a="view" data-k="week">Semaine</button><button class="${v==='month'?'on':''}" data-a="view" data-k="month">Mois</button></div></div>
   <div class="cal${v==='month'?' mo':''}">${v==='month'?month():grid()}</div>
   <div class="agb"><div class="bb"><button data-a="tab" data-k="wait"><i class="sd" style="background:var(--grn)"></i>${ic('wait',20)}<span>Salle d’attente · <b>${w} patient${w>1?'s':''}</b></span></button><span class="bsep"></span>
