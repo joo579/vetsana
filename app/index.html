@@ -278,7 +278,8 @@ body.resizing,body.resizing *{cursor:ew-resize!important}
 .cmd li b{display:block;font-size:14px}.cmd li span{font-size:12px;color:var(--mu)}.cmd .grp{font-size:11px;font-weight:800;color:var(--mu2);padding:8px 10px 4px;text-transform:uppercase;letter-spacing:.08em}
 .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);padding:11px 16px;border-radius:14px;font-weight:700;z-index:60;display:flex;gap:12px;align-items:center;background:var(--pane)}
 .toast button{color:var(--br);font-weight:800}
-.fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}}
+.fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}}.fade.still{animation:none}
+.pop.in{animation:pin .16s cubic-bezier(.2,.8,.3,1)}@keyframes pin{from{opacity:0;transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:1560px){:root{--sidew:300px}}
 .k small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wi button b,.wi button>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trk .ap .s{top:auto;bottom:6px}@media (max-width:1560px){.k{padding:10px 8px}.k small{font-size:10.5px;letter-spacing:-.01em}}
@@ -1027,7 +1028,7 @@ function placePop(){const pop=document.querySelector('.pop'),cd=document.querySe
   const z=parseFloat(root.style.zoom)||1,r=cd.getBoundingClientRect(),v=vb.getBoundingClientRect(),W=innerWidth,H=innerHeight,w=pop.offsetWidth*z,h=pop.offsetHeight*z;
   if(r.bottom<v.top+4||r.top>v.bottom-4){pop.style.visibility='hidden';return}
   const cs=[...document.querySelectorAll('.vcol')],ci=cs.indexOf(cd.closest('.vcol')),right=ci<Math.ceil(cs.length/2);let x=right?r.right:r.left-w;x=Math.max(10,Math.min(W-w-10,x));
-  const y=Math.max(10,Math.min(H-h-10,r.top));
+  const y=Math.max(10,Math.min(H-h-10,r.top+r.height/2-h/2));
   Object.assign(pop.style,{left:x/z+'px',top:y/z+'px',visibility:'visible'});}
 root.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('vbody'))placePop()},true);
 addEventListener('resize',placePop);root.addEventListener('animationend',placePop);
@@ -1038,10 +1039,11 @@ function render(){
   const pages={home,agenda,wait:waitPage,patients,billing,stock,stats,settings};
   root.innerHTML=`<div class="shell">${titlebar()}<div class="body">${dock()}<section class="main glass">${header()}<div class="content">${pages[S.tab]()}</div></section></div></div>`
     +(S.tab==='agenda'&&S.view!=='month'?grid.pop||'':'')+(S.dlg?dialog():'')+(S.toast?`<div class="toast glass" role="status">${esc(S.toast.msg)}${S.toast.undo?'<button data-a="undo">Annuler</button>':''}</div>`:'');
+  const fk=S.tab+'|'+S.view+'|'+(S.view==='day'?ymd(S.cur):S.view==='month'?S.mcur.getMonth():'');if(fk===render.fk)document.querySelectorAll('.fade').forEach(n=>n.classList.add('still'));render.fk=fk;
   const c=document.querySelector('.content');if(c)c.scrollTop=sc;
   const vb=document.querySelector('.vbody');if(vb){const key=S.tab+S.view+(S.view==='day'?ymd(S.cur):'');
     if(key!==render.key||vy==null){const inView=days().some(d=>same(d,TODAY))&&nowH>=H0&&nowH<=H1;vb.scrollTop=inView?Math.max(0,(Math.floor(nowH)-1-H0)*(grid.hh||80)):0}else vb.scrollTop=vy;render.key=key}
-  const pop=document.querySelector('.pop');if(vb&&S.sel&&render.sel!==S.sel){const cd=document.querySelector('.ap.sel');if(cd){const r=cd.getBoundingClientRect(),v=vb.getBoundingClientRect();if(r.top<v.top+10||r.bottom>v.bottom-10)vb.scrollTop+=r.top-v.top-Math.max(20,(v.height-r.height)/3)}}render.sel=S.sel;
+  const pop=document.querySelector('.pop');if(pop&&render.sel!==S.sel)pop.classList.add('in');if(vb&&S.sel&&render.sel!==S.sel){const cd=document.querySelector('.ap.sel');if(cd){const r=cd.getBoundingClientRect(),v=vb.getBoundingClientRect();if(r.top<v.top+10||r.bottom>v.bottom-10)vb.scrollTop+=r.top-v.top-Math.max(20,(v.height-r.height)/3)}}render.sel=S.sel;
   placePop();
   if(vb){const want=Math.max(80,Math.floor((vb.clientHeight-22)/(H1-H0)));if(Math.abs(want-(grid.hh||76))>1){grid.hh=want;render();return}}
   if(id){const n=document.getElementById(id);if(n&&n.tagName==='INPUT'){n.focus();if(pos!=null)try{n.setSelectionRange(pos,pos)}catch(e){}}}
