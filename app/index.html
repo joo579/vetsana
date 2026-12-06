@@ -1026,9 +1026,10 @@ function placePop(){const pop=document.querySelector('.pop'),cd=document.querySe
   if(!cd||!vb){pop.style.visibility='hidden';return}
   const z=parseFloat(root.style.zoom)||1,r=cd.getBoundingClientRect(),v=vb.getBoundingClientRect(),W=innerWidth,H=innerHeight,w=pop.offsetWidth*z,h=pop.offsetHeight*z;
   if(r.bottom<v.top+4||r.top>v.bottom-4){pop.style.visibility='hidden';return}
-  let x=r.right+10;if(x+w>W-10)x=r.left-10-w;if(x<10)x=Math.max(10,Math.min(W-w-10,r.left+r.width/2-w/2));
+  const cs=[...document.querySelectorAll('.vcol')],ci=cs.indexOf(cd.closest('.vcol')),right=ci<Math.ceil(cs.length/2);let x=right?r.right+4:r.left-4-w;x=Math.max(10,Math.min(W-w-10,x));
   const y=Math.max(10,Math.min(H-h-10,r.top-14));
-  Object.assign(pop.style,{left:x/z+'px',top:y/z+'px',visibility:'visible'})}
+  Object.assign(pop.style,{left:x/z+'px',top:y/z+'px',visibility:'visible'});
+  const q=pop.getBoundingClientRect();if(Math.abs(q.left-x)>.5||Math.abs(q.top-y)>.5)Object.assign(pop.style,{left:(2*x-q.left)/z+'px',top:(2*y-q.top)/z+'px'})}
 root.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('vbody'))placePop()},true);
 addEventListener('resize',placePop);
 function render(){
